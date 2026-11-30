@@ -13,7 +13,7 @@ header-outline:true, //headingにアウトラインの表示(level1のみ)
 header-number:true, //節番号を見出しに表示
 //footer: [#table(columns:(1fr,1fr), stroke: (top:.1em+white,bottom:0em,left:0em, right:0em), [Authors Name],[Short Title])],
 header-numbering_inf:2,
-theme: BlackBoard,
+theme: Clay,
 progress-bar: true, //画面下端に進捗バー
 section-slides: false, //trueで節ごとに区切りスライド
 handout: false, //trueで配布用（動的スライドを1枚にまとめる）
@@ -150,7 +150,7 @@ $
 
 
 
-= 段組みと付録
+= 段組みと付録<columns-and-appendix>
 
 #cols[
 - `#cols[左][右]` で段組み
@@ -183,4 +183,4 @@ $
 - 付録の節は見出し番号が A, B, … になります．
 - `#slide-outline(appendix: true)` で目次にも載せられます．
 
-#return-button(<head>)
+#return-button(<columns-and-appendix>)
