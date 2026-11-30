@@ -8,9 +8,9 @@
 
 #import "config.typ": default-color
 
-#let _faded = state("tjk-faded", false)   // mode:"t" で薄く描いている最中か
-#let _thm = state("tjk-thm", (cur: (:), base: (:), hi: (:)))
-#let _placed = state("tjk-thm-labels", ())
+#let _faded = state("zemi-faded", false)   // mode:"t" で薄く描いている最中か
+#let _thm = state("zemi-thm", (cur: (:), base: (:), hi: (:)))
+#let _placed = state("zemi-thm-labels", ())
 
 // #slide から呼ばれる番号の管理
 #let _thm-begin = _thm.update(d => (cur: d.cur, base: d.cur, hi: d.cur))
@@ -45,7 +45,7 @@
     let num = _thm.get().cur.at(kind)
     let sup = [#kind #num]
     let cap = if title == none [#sup.] else [#sup (#title).]
-    let fig = figure(kind: "tjk-thm", supplement: sup, caption: cap, body)
+    let fig = figure(kind: "zemi-thm", supplement: sup, caption: cap, body)
     if label == none { return fig }
     let key = str(label)
     if key in _placed.get() { fig } else {
@@ -81,6 +81,6 @@
       body,
     )
   } else {
-    figure(kind: "tjk-box", supplement: none, numbering: none, caption: title, body)
+    figure(kind: "zemi-box", supplement: none, numbering: none, caption: title, body)
   }
 }

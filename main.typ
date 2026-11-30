@@ -19,7 +19,7 @@ section-slides: false, //trueで節ごとに区切りスライド
 handout: false, //trueで配布用（動的スライドを1枚にまとめる）
 //margin:(right:20pt,top:10pt, left:20pt, bottom:10pt)
 )
-//Themeはいまのところ， BlackBoard, default-theme, Simple, Tropical, StateTV, Psychedelic, Island, Snowfall, Frost, Holiday, Hatch, Scroll, Clay, Hiiro, Meiji, Showa, Cyber, Space, Oshogatsu, Chocolate
+//Themeはいまのところ， BlackBoard, default-theme, Simple, Tropical, StateTV, Psychedelic, Island, Snowfall, Frost, Holiday, Hatch, Scroll, Clay, Hiiro, Meiji, Showa, Cyber, Space, Oshogatsu, Chocolate, Notebook, Sakura, Washi, Terracotta
 // フォント（M PLUS 2，Font Awesome 6 Free）は README を参照．fonts フォルダに置いた場合は typst compile --font-path fonts main.typ
 
 //これ以降を改変してください

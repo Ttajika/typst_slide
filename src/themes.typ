@@ -2309,3 +2309,415 @@
     text(size: .8em, weight: 700, fill: _ch-cream, body),
   ),
 )
+
+// ---- Notebook（大学ノート：罫線，赤い余白線，リングの穴，鉛筆） ------------
+
+#let _nb-paper = rgb("fdfdf8")
+#let _nb-rule = rgb("b9cbe6")
+#let _nb-margin = rgb("e57373")
+#let _nb-ink = rgb("1d2b53")
+#let _nb-blue = rgb("2b4c9b")
+#let _nb-left = 58pt   // 赤い余白線の位置
+
+// 鉛筆（右向き．長さ 40pt）
+#let _pencil() = box(width: 40pt, height: 7pt, {
+  place(dx: 0pt, dy: .5pt, rect(width: 5pt, height: 6pt, radius: (left: 2pt), fill: rgb("f4a6b8")))     // 消しゴム
+  place(dx: 5pt, dy: .5pt, rect(width: 4pt, height: 6pt, fill: rgb("b0b6bf")))                          // 金具
+  place(dx: 9pt, dy: .5pt, rect(width: 22pt, height: 6pt, fill: gradient.linear(rgb("ffd54f"), rgb("f2b705"), angle: 90deg)))
+  place(polygon(fill: rgb("e8c9a0"), (31pt, .5pt), (38pt, 3.5pt), (31pt, 6.5pt)))                       // 削った木
+  place(polygon(fill: rgb("3a3a3a"), (36pt, 2.6pt), (40pt, 3.5pt), (36pt, 4.4pt)))                      // 芯
+})
+
+#let Notebook-header_slide(title, now: 0, end: 0, color: _nb-blue, tcolor: white, current-headings: 0, outline: false) = _header(
+  title,
+  now: now,
+  end: end,
+  outline: outline,
+  outline-color: _nb-blue,
+  current-headings: current-headings,
+  title-fmt: t => text(size: 1.15em, fill: _nb-ink, t),
+  // ノートの「No.」欄
+  number-fmt: (now, end) => text(size: .6em, fill: _nb-ink)[No. #box(width: 2.6em, stroke: (bottom: .8pt + _nb-ink), inset: (bottom: 2pt), align(center)[#now])#h(.3em)#text(size: .8em, fill: _nb-ink.lighten(40%))[\/ #end]],
+  // 鉛筆で引いた線
+  rule: () => layout(s => place(dx: _nb-left - 20pt, _chalk-line(width: s.width + 2 * _bleed - _nb-left, seed: 77, color: rgb("555555"), thickness: 1.4pt, amp: .6pt, step: 26pt))),
+)
+
+#let Notebook-title_slide(color: _nb-blue, tcolor: white, ..args) = _title-slide(
+  .._title-args(args),
+  // 表紙のラベル
+  title-fmt: t => box(
+    width: 75%,
+    fill: white,
+    stroke: 1.5pt + _nb-ink,
+    radius: 3pt,
+    inset: (x: 18pt, y: 14pt),
+    stack(
+      spacing: 8pt,
+      align(left, text(size: .3em, fill: _nb-ink.lighten(30%))[SUBJECT]),
+      text(fill: _nb-ink, t),
+      line(length: 100%, stroke: .6pt + _nb-ink),
+    ),
+  ),
+  top: 0em,
+)
+
+// 背景：罫線，赤い余白線，リングの穴
+#let _nb-background = block(width: 100%, height: 100%, align(top + left, layout(size => {
+  let (W, H) = (size.width, size.height)
+  for j in range(1, int(H / 24pt)) { place(dy: j * 24pt, line(length: W, stroke: .5pt + _nb-rule)) }
+  place(dx: _nb-left, line(end: (0pt, H), stroke: .8pt + _nb-margin))
+  for j in range(int(H / 46pt)) {
+    let y = 26pt + j * 46pt
+    place(dx: 18pt - 6pt, dy: y - 6pt, circle(radius: 6pt, fill: gradient.radial(rgb("d6d6d6"), rgb("eeeeee"), center: (40%, 35%)), stroke: .5pt + rgb("c4c4c4")))
+  }
+})))
+
+// 進捗：鉛筆が下端に線を引き進める
+#let _nb-progress(r, accent) = layout(size => {
+  let x0 = _nb-left + 10pt
+  let L = size.width - x0 - 30pt
+  let y = size.height - 14pt
+  if r > 0 { place(dx: x0, dy: y, _chalk-line(width: L * r, seed: 12, color: rgb("4a4a4a"), thickness: 1.3pt, amp: .5pt, step: 20pt)) }
+  place(dx: x0 + L * r - 40pt, dy: y - 3.5pt, rotate(-28deg, origin: right + horizon, _pencil()))
+})
+
+#let Notebook-page-setter(footer: none, body) = {
+  set page(
+    fill: _nb-paper,
+    background: _nb-background,
+    margin: (left: _nb-left + 12pt),
+    footer: text(10pt, fill: _nb-ink, footer),
+  )
+  set text(fill: _nb-ink)
+  body
+}
+
+#let Notebook = (
+  slide_theme: Notebook-header_slide,
+  title_theme: Notebook-title_slide,
+  page_theme: Notebook-page-setter,
+  default-color: _nb-blue,
+  emph-color: white,
+  box-fill: white.transparentize(15%),
+  accent-color: _nb-margin.darken(15%),
+  progress_theme: _nb-progress,
+  button_theme: (body, color, tcolor) => box(
+    fill: white,
+    stroke: 1.2pt + _nb-blue,
+    radius: 3pt,
+    inset: (x: .6em, y: .3em),
+    baseline: .3em,
+    text(size: .8em, weight: 700, fill: _nb-blue, body),
+  ),
+)
+
+// ---- Sakura（桜：花びらが舞い，つぼみが開いていく） ----------------------
+
+#let _sk-pink = rgb("f6b6c8")
+#let _sk-pink-d = rgb("e07a9a")
+#let _sk-rose = rgb("b83b68")
+#let _sk-ink = rgb("4a2b35")
+#let _sk-branch = rgb("6b4a3a")
+
+// 桜の花（花びら 5 枚の先に切れ込み）
+#let _sakura(r: 6pt, color: _sk-pink, center: white, core: .42) = box(width: 4 * r, height: 4 * r, {
+  for k in range(5) {
+    let a = -90deg + k * 72deg
+    let (cx, cy) = (2 * r + 1.05 * r * calc.cos(a), 2 * r + 1.05 * r * calc.sin(a))
+    place(dx: cx - r * .8, dy: cy - r, rotate(a + 90deg, ellipse(width: 1.6 * r, height: 2 * r, fill: color)))
+    // 花びらの先の切れ込み
+    let (tx, ty) = (2 * r + 1.95 * r * calc.cos(a), 2 * r + 1.95 * r * calc.sin(a))
+    place(dx: tx - r * .22, dy: ty - r * .22, circle(radius: r * .22, fill: color.lighten(60%)))
+  }
+  place(dx: 2 * r - r * core, dy: 2 * r - r * core, circle(radius: r * core, fill: center))
+})
+
+// つぼみ
+#let _sk-bud(r: 4pt) = box(width: 2 * r, height: 3 * r, {
+  place(dx: 0pt, dy: r * .4, ellipse(width: 2 * r, height: 2.4 * r, fill: _sk-pink-d))
+  place(dx: r * .5, dy: 2.4 * r, polygon(fill: rgb("7a9a5a"), (0pt, 0pt), (r, 0pt), (r * .5, r * .6)))
+})
+
+// 枝に花の付いた線
+#let _sk-branch-rule(len, seed: 9) = box(width: len, height: 16pt, {
+  place(dy: 8pt, curve(stroke: (paint: _sk-branch, thickness: 1.6pt, cap: "round"), curve.move((0pt, 0pt)), curve.quad((len / 2, 3pt), (len, -1pt))))
+  let r = _rand(80, seed: seed)
+  let n = int(len / 110pt)
+  for i in range(n) {
+    let x = (i + .2 + r.at(i) * .6) * len / n
+    if r.at(i + 40) < .3 {
+      place(dx: x - 4pt, dy: -1pt, _sk-bud(r: 3.5pt))
+    } else {
+      let rr = 4pt + r.at(i + 20) * 2.5pt
+      place(dx: x - 2 * rr, dy: 8pt - 2 * rr - 1pt, _sakura(r: rr))
+    }
+  }
+})
+
+#let Sakura-header_slide(title, now: 0, end: 0, color: _sk-rose, tcolor: white, current-headings: 0, outline: false) = _header(
+  title,
+  now: now,
+  end: end,
+  outline: outline,
+  outline-color: _sk-rose,
+  current-headings: current-headings,
+  title-fmt: t => text(size: 1.15em, fill: _sk-ink, t),
+  number-fmt: (now, end) => box(width: 46pt),
+  rule: () => layout(s => place(dy: -8pt, _sk-branch-rule(s.width + 2 * _bleed))),
+  // 番号は桜の花の真ん中に
+  badge: (now, end) => box(width: 48pt, height: 48pt, {
+    place(_sakura(r: 12pt, core: .78))
+    place(box(width: 48pt, height: 48pt, align(center + horizon, text(size: 8.5pt, weight: 700, fill: _sk-rose)[#now#text(size: 6pt)[\/#end]])))
+  }),
+)
+
+#let Sakura-title_slide(color: _sk-rose, tcolor: white, ..args) = _title-slide(
+  .._title-args(args),
+  title-fmt: t => stack(
+    spacing: 14pt,
+    box(width: 70%, height: 16pt, layout(s => _sk-branch-rule(s.width, seed: 4))),
+    text(fill: _sk-ink, t),
+    stack(dir: ltr, spacing: 10pt, _sakura(r: 4pt), _sakura(r: 5pt, color: _sk-pink-d), _sakura(r: 4pt)),
+  ),
+  top: 0em,
+)
+
+// 背景：舞う花びら
+#let _sk-background = block(width: 100%, height: 100%, align(top + left, layout(size => {
+  let (W, H) = (size.width, size.height)
+  let r = _rand(4 * 40, seed: 33)
+  for i in range(40) {
+    let s = 4pt + r.at(4 * i + 2) * 5pt
+    place(dx: r.at(4 * i) * W, dy: r.at(4 * i + 1) * H, rotate(r.at(4 * i + 3) * 180deg, ellipse(width: s, height: s * 1.5, fill: _sk-pink.transparentize(35% + r.at(4 * i + 2) * 30%))))
+  }
+})))
+
+// 進捗：下端に並んだつぼみが，左から順に咲いていく
+#let _sk-progress(r, accent) = layout(size => {
+  let n = 12
+  let x0 = 40pt
+  let gap = (size.width - 2 * x0) / (n - 1)
+  let y = size.height - 18pt
+  place(dx: x0 - 10pt, dy: y + 8pt, line(length: size.width - 2 * x0 + 20pt, stroke: (paint: _sk-branch.transparentize(30%), thickness: 1.2pt, cap: "round")))
+  for i in range(n) {
+    let x = x0 + i * gap
+    if i / (n - 1) <= r + 1e-9 {
+      place(dx: x - 10pt, dy: y - 4pt, _sakura(r: 5pt))
+    } else {
+      place(dx: x - 4pt, dy: y - 4pt, _sk-bud())
+    }
+  }
+})
+
+#let Sakura-page-setter(footer: none, body) = {
+  set page(
+    fill: gradient.linear(rgb("fff8fa"), rgb("fde6ee"), angle: 90deg),
+    background: _sk-background,
+    footer: text(10pt, fill: _sk-rose, footer),
+  )
+  set text(fill: _sk-ink)
+  body
+}
+
+#let Sakura = (
+  slide_theme: Sakura-header_slide,
+  title_theme: Sakura-title_slide,
+  page_theme: Sakura-page-setter,
+  default-color: rgb("c94a78"),
+  emph-color: white,
+  box-fill: white.transparentize(30%),
+  progress_theme: _sk-progress,
+  button_theme: (body, color, tcolor) => box(
+    fill: _sk-pink,
+    stroke: 1pt + _sk-pink-d,
+    radius: 20pt,
+    inset: (x: .7em, y: .3em),
+    baseline: .3em,
+    text(size: .8em, weight: 700, fill: _sk-rose, body),
+  ),
+)
+
+// ---- Washi（和紙と墨：繊維の入った紙，筆の線，円相，朱の判子） ------------
+
+#let _wa-paper = rgb("f7f3ea")
+#let _wa-ink = rgb("1c1c1c")
+#let _wa-red = rgb("c0392b")
+
+// 縦に積んだ漢数字（落款のような縦長の枠）
+#let _wa-vertical(n) = {
+  let chars = _kanji(n).clusters()
+  box(
+    stroke: 1.2pt + _wa-red,
+    inset: (x: 4pt, y: 3pt),
+    stack(dir: ttb, spacing: 1pt, ..chars.map(c => text(size: 10pt, weight: 700, fill: _wa-red, c))),
+  )
+}
+
+// 円相（筆で描いた丸．少し途切れて，太さに抑揚）
+#let _enso(rad, color: _wa-ink) = box(width: 2 * rad + 20pt, height: 2 * rad + 20pt, {
+  let n = 60
+  let r = _rand(2 * n + 2, seed: 19)
+  let a0 = 110deg
+  let span = 330deg
+  let c = rad + 10pt
+  let thick(i) = { let x = i / n; 12pt * (.35 + .65 * calc.sin(x * 180deg)) + 4pt }
+  let outer = range(n + 1).map(i => { let a = a0 + span * i / n; let rr = rad + thick(i) / 2 + (r.at(i) - .5) * 1.2pt; (c + rr * calc.cos(a), c + rr * calc.sin(a)) })
+  let inner = range(n + 1).rev().map(i => { let a = a0 + span * i / n; let rr = rad - thick(i) / 2 + (r.at(n + 1 + i) - .5) * 1.2pt; (c + rr * calc.cos(a), c + rr * calc.sin(a)) })
+  place(polygon(fill: color, stroke: none, ..outer, ..inner))
+})
+
+#let Washi-header_slide(title, now: 0, end: 0, color: _wa-ink, tcolor: _wa-paper, current-headings: 0, outline: false) = _header(
+  title,
+  now: now,
+  end: end,
+  outline: outline,
+  outline-color: _wa-ink.lighten(30%),
+  current-headings: current-headings,
+  title-fmt: t => text(size: 1.15em, fill: _wa-ink, t),
+  number-fmt: (now, end) => box(baseline: 60%, _wa-vertical(now)),
+  rule: () => layout(s => place(dx: 10pt, dy: -2pt, _brush(s.width + 2 * _bleed - 20pt, t: 5pt, seed: 37, color: _wa-ink))),
+)
+
+#let Washi-title_slide(color: _wa-ink, tcolor: _wa-paper, ..args) = _title-slide(
+  .._title-args(args),
+  // 薄墨の円相の上にタイトル
+  title-fmt: t => box(width: 100%, height: 150pt, {
+    place(center + horizon, _enso(68pt, color: _wa-ink.transparentize(82%)))
+    place(center + horizon, text(fill: _wa-ink, t))
+    place(center + horizon, dx: 150pt, dy: 30pt, _seal(text(1.4em)[印], size: .45em, rot: 3deg))
+  }),
+  top: 0em,
+)
+
+// 背景：和紙の繊維
+#let _wa-background = block(width: 100%, height: 100%, align(top + left, layout(size => {
+  let (W, H) = (size.width, size.height)
+  let r = _rand(5 * 90, seed: 55)
+  for i in range(90) {
+    let (x, y) = (r.at(5 * i) * W, r.at(5 * i + 1) * H)
+    let len = 6pt + r.at(5 * i + 2) * 18pt
+    let a = r.at(5 * i + 3) * 180deg
+    let bend = (r.at(5 * i + 4) - .5) * 10pt
+    place(curve(
+      stroke: (paint: rgb("b9ad94").transparentize(75%), thickness: .4pt, cap: "round"),
+      curve.move((x, y)),
+      curve.quad((x + len / 2 * calc.cos(a) + bend, y + len / 2 * calc.sin(a) - bend), (x + len * calc.cos(a), y + len * calc.sin(a))),
+    ))
+  }
+})))
+
+// 進捗：下端に朱の判子が一つずつ押されていく
+#let _wa-progress(r, accent) = layout(size => {
+  let n = 12
+  let s = 11pt
+  let gap = 22pt
+  let x0 = (size.width - (n - 1) * gap - s) / 2
+  let y = size.height - s - 7pt
+  let rr = _rand(n, seed: 8)
+  for i in range(n) {
+    let x = x0 + i * gap
+    if (i + 1) / n <= r + 1e-9 {
+      place(dx: x, dy: y, rotate((rr.at(i) - .5) * 14deg, box(
+        width: s, height: s, fill: _wa-red.transparentize(8%), radius: 1.5pt,
+        align(center + horizon, box(width: s - 3pt, height: s - 3pt, stroke: .6pt + _wa-paper)),
+      )))
+    } else {
+      place(dx: x, dy: y, box(width: s, height: s, radius: 1.5pt, stroke: (paint: _wa-red.transparentize(65%), thickness: .6pt, dash: "dotted")))
+    }
+  }
+})
+
+#let Washi-page-setter(footer: none, body) = {
+  set page(
+    fill: gradient.radial(_wa-paper.lighten(30%), _wa-paper, rgb("eee6d4"), radius: 100%),
+    background: _wa-background,
+    footer: text(10pt, fill: _wa-ink.lighten(30%), footer),
+  )
+  set text(fill: _wa-ink)
+  body
+}
+
+#let Washi = (
+  slide_theme: Washi-header_slide,
+  title_theme: Washi-title_slide,
+  page_theme: Washi-page-setter,
+  default-color: _wa-ink.lighten(10%),
+  emph-color: _wa-paper,
+  accent-color: _wa-red,
+  progress_theme: _wa-progress,
+  button_theme: (body, color, tcolor) => box(
+    fill: _wa-paper.lighten(40%),
+    stroke: (left: 3pt + _wa-red, rest: .8pt + _wa-ink),
+    inset: (x: .6em, y: .3em),
+    baseline: .3em,
+    text(size: .8em, weight: 700, fill: _wa-ink, body),
+  ),
+)
+
+// ---- Terracotta（温かみのある落ち着いた紙面：アイボリー，テラコッタ，セリフ体） ----
+
+#let _tc-ivory = rgb("faf9f5")
+#let _tc-ink = rgb("3d3929")
+#let _tc-terra = rgb("c96442")
+#let _tc-sand = rgb("e8e0d2")
+#let _tc-serif = ("Libertinus Serif", "M PLUS 2")
+
+#let Terracotta-header_slide(title, now: 0, end: 0, color: _tc-terra, tcolor: white, current-headings: 0, outline: false) = _header(
+  title,
+  now: now,
+  end: end,
+  outline: outline,
+  outline-color: _tc-ink.lighten(30%),
+  current-headings: current-headings,
+  top: 12pt,
+  title-fmt: t => text(font: _tc-serif, size: 1.2em, weight: 600, fill: _tc-ink, t),
+  number-fmt: (now, end) => box(fill: _tc-sand, radius: 20pt, inset: (x: 9pt, y: 4pt), text(size: .55em, fill: _tc-terra, weight: 700)[#now / #end]),
+  // 細い砂色の線に，左端だけテラコッタ
+  rule: () => layout(s => {
+    place(dx: _bleed, line(length: s.width, stroke: .8pt + _tc-sand.darken(8%)))
+    place(dx: _bleed, dy: -.7pt, line(length: 46pt, stroke: 2.2pt + _tc-terra))
+  }),
+)
+
+#let Terracotta-title_slide(color: _tc-terra, tcolor: white, ..args) = _title-slide(
+  .._title-args(args),
+  title-fmt: t => stack(
+    spacing: 14pt,
+    text(font: _tc-serif, weight: 600, fill: _tc-ink, t),
+    line(length: 60pt, stroke: 2.5pt + _tc-terra),
+  ),
+  top: 1em,
+)
+
+// 進捗：文章を書き進めるように，線の先にカーソル
+#let _tc-progress(r, accent) = layout(size => {
+  let x0 = 20pt
+  let L = size.width - 40pt
+  let y = size.height - 12pt
+  place(dx: x0, dy: y, line(length: L, stroke: .6pt + _tc-sand.darken(5%)))
+  place(dx: x0, dy: y - .5pt, line(length: L * r, stroke: 1.6pt + _tc-terra))
+  place(dx: x0 + L * r + 2pt, dy: y - 9pt, rect(width: 2.5pt, height: 11pt, fill: _tc-terra))
+})
+
+#let Terracotta-page-setter(footer: none, body) = {
+  set page(fill: _tc-ivory, footer: text(10pt, fill: _tc-ink.lighten(30%), footer))
+  set text(fill: _tc-ink)
+  body
+}
+
+#let Terracotta = (
+  slide_theme: Terracotta-header_slide,
+  title_theme: Terracotta-title_slide,
+  page_theme: Terracotta-page-setter,
+  default-color: _tc-terra,
+  emph-color: white,
+  box-fill: white,
+  progress_theme: _tc-progress,
+  button_theme: (body, color, tcolor) => box(
+    fill: _tc-terra,
+    radius: 20pt,
+    inset: (x: .8em, y: .35em),
+    baseline: .3em,
+    text(size: .8em, weight: 700, fill: white, body),
+  ),
+)

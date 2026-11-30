@@ -8,3 +8,5 @@ license = "MIT"
 categories = ["presentation"]
 disciplines = ["economics"]
 description = "A simple slide template for an academic presentation."
+# 配布物に含めないもの（フォントは Typst Universe の規約で同梱できない）
+exclude = ["fonts", "_backup_original", "docs"]

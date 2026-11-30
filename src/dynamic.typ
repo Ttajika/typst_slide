@@ -13,12 +13,12 @@
 #import "config.typ": cetz, fade-amount
 #import "theorem.typ": _thm-begin, _thm-restore, _thm-end, _faded
 
-#let slide-counter = counter("tjk-slide")      // 右上のスライド番号
-#let _slide-id = counter("tjk-slide-id")       // #slide ごとの通し番号
-#let _sub = state("tjk-sub", 0)                // 今描いているのは何枚目か（0 始まり）
-#let _need = state("tjk-sub-need", (:))        // slide-id -> 必要な最大番号
-#let _pause = counter("tjk-pause")             // スライド内の pause の通し番号
-#let _handout = state("tjk-handout", false)    // ハンドアウトモード（-1 番 = 全部表示）
+#let slide-counter = counter("zemi-slide")      // 右上のスライド番号
+#let _slide-id = counter("zemi-slide-id")       // #slide ごとの通し番号
+#let _sub = state("zemi-sub", 0)                // 今描いているのは何枚目か（0 始まり）
+#let _need = state("zemi-sub-need", (:))        // slide-id -> 必要な最大番号
+#let _pause = counter("zemi-pause")             // スライド内の pause の通し番号
+#let _handout = state("zemi-handout", false)    // ハンドアウトモード（-1 番 = 全部表示）
 
 // このスライドに n 番目のサブスライドが必要だと登録する（context 内で呼ぶ）
 #let _register(n) = {
