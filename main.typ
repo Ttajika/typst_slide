@@ -1,5 +1,5 @@
-#import "library/slide_template.typ": *
-#import "@preview/cetz-plot:0.1.0": plot, chart
+#import "lib.typ": *
+#import "@preview/cetz-plot:0.1.4": plot, chart
 
 #show "．" : "。"
 
@@ -14,9 +14,13 @@ header-number:true, //節番号を見出しに表示
 //footer: [#table(columns:(1fr,1fr), stroke: (top:.1em+white,bottom:0em,left:0em, right:0em), [Authors Name],[Short Title])],
 header-numbering_inf:2,
 theme: BlackBoard,
+progress-bar: true, //画面下端に進捗バー
+section-slides: false, //trueで節ごとに区切りスライド
+handout: false, //trueで配布用（動的スライドを1枚にまとめる）
 //margin:(right:20pt,top:10pt, left:20pt, bottom:10pt)
 )
-//Themeはいまのところ， BlackBoard, default-theme, Simple, Tropical
+//Themeはいまのところ， BlackBoard, default-theme, Simple, Tropical, StateTV, Psychedelic, Island, Snowfall, Frost, Holiday, Hatch, Scroll, Clay, Hiiro, Meiji, Showa, Cyber, Space, Oshogatsu, Chocolate
+// フォント（M PLUS 2，Font Awesome 6 Free）は README を参照．fonts フォルダに置いた場合は typst compile --font-path fonts main.typ
 
 //これ以降を改変してください
 
@@ -50,17 +54,17 @@ headlineのレベル1のみが上のアウトラインに表示されます．
 
 #slide(title:"スライドのタイトル")[
   
-- ```#slide``` でスライドを作ることも可能です．タイトルはtitle, ラベルはslabelの引数を使います
+- `#slide` でスライドを作ることも可能です．タイトルはtitle, ラベルはslabelの引数を使います
 #theorem(label:"lab")[
-異なる定理には異なるラベルを付けてください。ラベルが同じだと同じ番号が付きます。
+定理番号は自動で付きます．labelは参照したいときだけ付けてください（次のスライドで参照します）．
 ]
 ]
 
 #slide(title:"スライドのタイトル",level:2)[
 
 - レベルを下げると以下の通りです．
-#theorem(label:"lab")[
-異なる定理には異なるラベルを付けてください。ラベルが同じだと同じ番号が付きます。
+#theorem[
+これは2番目の定理です．前の定理は @lab で参照できます．
 ]
 ]
  次のボタンは最初のスライドへ行くボタン #button(<head>)[button]
@@ -70,7 +74,7 @@ headlineのレベル1のみが上のアウトラインに表示されます．
 
 #slide(title:"Dynamic Slide")[
 
-- 動的なスライドは```#slide```を使ってください．
+- 動的なスライドは `#slide` を使ってください．
 #only(1)[二枚目に登場]
 #only((1,3))[２枚目と４枚目に登場]
 #onlya(2)[3枚目以降に登場]  
@@ -85,7 +89,7 @@ headlineのレベル1のみが上のアウトラインに表示されます．
 ==
 
 次のようなショートカットもできます．
-#let 定理(label:label,body) = {theorem(kind:"定理",label:label)[#body]}
+#let 定理(label: none, body) = theorem(kind: "定理", label: label, body)
 #定理(label:"ya")[定理です]
 
 
@@ -130,28 +134,33 @@ $
 //#context subslide_c.get() //debug用
 
 
-#context[
-#columns[
-
-
 //CeTZ Objectをdynamic slideにするときは次のようにする．
 // 1. contextで囲む
-// 2. 番号を指定してconlyで囲む. conly((指定番号), 内容)とする．
+// 2. 番号を指定してconlyで囲む. conly(指定番号, 内容)とする．
 
-
-
-
-
-
+#context cetz.canvas({
+  import cetz.draw: *
+  rect((0, 0), (4, 3), name: "box")
+  conly(1, circle("box.center", radius: 1, fill: yellow))
+  conly((2, 3), line("box.south-west", "box.north-east", stroke: 3pt))
+})
 ]
 
 
+
+
+
+= 段組みと付録
+
+#cols[
+- `#cols[左][右]` で段組み
+- 図と説明を並べるときに
+][
+- 幅は `columns: (2fr, 1fr)` で指定
+- 間隔は `gutter`
 ]
-]
 
-
-
-
+付録のスライドへ飛ぶボタン #button(<app-detail>)[付録へ]
 
 = 参考
 
@@ -165,3 +174,13 @@ $
 - #link("https://www.dropbox.com/scl/fi/dz8s2hgp0amouck2apboe/Typst_start.pdf?rlkey=sxr40yzonwuily952jqweaov4&st=0a6zlk55&dl=0")[Typstの使い方]
 
 
+// ここから付録．スライド番号は A1, A2, … になり，本編の総数に数えません
+#show: appendix
+
+= 付録の例
+<app-detail>
+
+- 付録の節は見出し番号が A, B, … になります．
+- `#slide-outline(appendix: true)` で目次にも載せられます．
+
+#return-button(<head>)

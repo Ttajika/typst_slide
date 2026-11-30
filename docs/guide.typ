@@ -1,0 +1,485 @@
+// =============================================================
+//  zemi-slides 解説書
+//  コンパイル（パッケージのフォルダで）:
+//    typst compile --root . --font-path fonts docs/guide.typ docs/guide.pdf
+//  テーマ見本 docs/themes/*.pdf は docs/gallery.typ から作る（gallery.typ 冒頭を参照）
+// =============================================================
+
+#let accent = rgb("1f6f8b")
+#let soft = rgb("eef5f8")
+
+#set document(title: "zemi-slides 解説書", author: "Tomoya Tajika")
+#set page(
+  paper: "a4",
+  margin: (x: 2cm, top: 2.2cm, bottom: 2.2cm),
+  numbering: "1",
+  header: context {
+    if here().page() > 1 {
+      set text(8pt, fill: gray)
+      [zemi-slides 解説書 #h(1fr) Typst 0.15.1 対応]
+    }
+  },
+)
+#set text(font: ("M PLUS 2",), lang: "ja", region: "JP", size: 10.5pt, weight: 400)
+#set par(justify: true, leading: .75em, first-line-indent: 0em, spacing: 1.1em)
+#show math.equation: set text(font: "New Computer Modern Math")
+
+#set heading(numbering: "1.1")
+#show heading.where(level: 1): it => {
+  pagebreak(weak: true)
+  set text(17pt, weight: 700, fill: accent)
+  block(below: .9em, {
+    it
+    v(-.4em)
+    line(length: 100%, stroke: 1.5pt + accent)
+  })
+}
+#show heading.where(level: 2): set text(12.5pt, weight: 700, fill: accent)
+#show heading.where(level: 2): set block(above: 1.6em, below: .8em)
+#show heading.where(level: 3): set text(11pt, weight: 700)
+
+#show raw: set text(font: ("DejaVu Sans Mono", "M PLUS 2"), size: 9pt)
+#show raw.where(block: true): it => block(
+  width: 100%,
+  fill: soft,
+  inset: (x: 10pt, y: 8pt),
+  radius: 4pt,
+  stroke: (left: 3pt + accent),
+  it,
+)
+#show raw.where(block: false): box.with(fill: soft, inset: (x: 2pt), outset: (y: 2pt), radius: 2pt)
+
+#set table(stroke: (x, y) => (top: if y <= 1 { .8pt } else { .3pt } + gray, bottom: .8pt + gray), inset: (x: 6pt, y: 5pt))
+#show table.cell.where(y: 0): set text(weight: 700)
+#show table: set par(justify: false)
+
+#let note(body) = block(width: 100%, fill: rgb("fff8e1"), inset: 9pt, radius: 4pt, stroke: (left: 3pt + rgb("f4a261")), body)
+#let shot(theme, page) = box(stroke: .5pt + gray.lighten(30%), image("themes/" + theme + ".pdf", page: page, width: 100%))
+
+// ---------------- 表紙 ----------------
+#page(numbering: none, header: none, {
+  v(3cm)
+  align(center, {
+    text(30pt, weight: 700, fill: accent)[zemi-slides 解説書]
+    v(.2em)
+    text(13pt)[Typst で作る学術発表スライドのテンプレート]
+    v(.6em)
+    text(10pt, fill: gray)[version 0.2.0 ・ Typst 0.15.1 対応]
+  })
+  v(1.4cm)
+  let names = ("default-theme", "BlackBoard", "Simple", "Tropical", "StateTV", "Psychedelic", "Island", "Snowfall", "Frost", "Holiday", "Hatch", "Scroll", "Clay", "Hiiro", "Meiji", "Showa", "Cyber", "Space", "Oshogatsu", "Chocolate")
+  // 4 枚ずつ並べ，最後の段は中央に寄せる
+  let gap = 5pt
+  let w = (17cm - 3 * gap) / 4
+  for row in names.chunks(4) {
+    align(center, grid(columns: (w,) * row.len(), gutter: gap, ..row.map(n => shot(n, 1))))
+    v(gap, weak: true)
+  }
+})
+
+#outline(title: [目次], indent: 1.5em, depth: 2)
+
+// =============================================================
+= はじめに
+
+zemi-slides は，経済学などの学術発表を想定したスライドのテンプレートです．見出しを書くだけでスライドが区切られ，定理環境，段階的に表示する動的スライド，目次やスライド番号，20 種類のテーマなどが使えます．
+
+== フォルダの構成
+
+#table(
+  columns: (auto, 1fr),
+  [ファイル], [内容],
+  [`main.typ`], [サンプル．これをコピーして自分のスライドを書く],
+  [`lib.typ`], [入口．`#import "lib.typ": *` で全機能を読み込む],
+  [`src/config.typ`], [既定のフォント・色，使うパッケージのバージョン],
+  [`src/project.typ`], [文書全体の設定（`#show: project.with(...)`）],
+  [`src/dynamic.typ`], [`slide`，`only`，`onlya`，`pause`，`conly`],
+  [`src/theorem.typ`], [定理環境，証明，箱],
+  [`src/navigation.typ`], [目次，スライド番号，ボタン，付録],
+  [`src/layout.typ`], [段組み `cols`],
+  [`src/themes.typ`], [20 種類のテーマ],
+  [`fonts/`], [手元用のフォント置き場（配布物には含めない）],
+  [`docs/`], [この解説書と，テーマ見本の元ファイル],
+)
+
+== フォントの準備
+
+配布物にはフォントを含めていません．次のフォントを用意してください．
+
+#table(
+  columns: (auto, auto, 1fr),
+  [フォント], [用途], [入手先],
+  [M PLUS 2], [本文・見出し], [Google Fonts\ `fonts.google.com/specimen/M+PLUS+2`],
+  [Font Awesome 6 Free], [テーマの飾りのアイコン], [GitHub のリリース（6.x の desktop 版 zip の `otfs` フォルダ）\ `github.com/FortAwesome/Font-Awesome/releases`],
+)
+
+パソコンにインストールするか，プロジェクト内の `fonts` フォルダに置きます．Web アプリではプロジェクトにアップロードします．
+
+- M PLUS 2 が無くても文字化けはしません．警告が出たうえで，日本語は手元にある別の日本語フォントで表示されます．好きなフォントを使うなら `body-font:` と `sans-font:` で指定します．
+- Font Awesome が必要なのは一部のテーマだけです（Tropical，StateTV，Psychedelic，Island，Snowfall，Frost，Holiday，Scroll の飾りと進捗表示）．default-theme，BlackBoard，Simple，Hatch，Clay，Hiiro，Meiji，Showa，Cyber，Space，Oshogatsu，Chocolate は無くても崩れません．
+
+== コンパイルの仕方
+
+フォントを `fonts` フォルダに置いた場合は，その場所を指定してコンパイルします（インストールした場合は `--font-path` は不要です）．
+
+```sh
+typst compile --font-path fonts main.typ     # PDF を作る
+typst watch   --font-path fonts main.typ     # 保存するたびに作り直す
+```
+
+VS Code の Tinymist を使う場合は，設定の `tinymist.fontPaths` に `fonts` フォルダを追加してください．
+
+#note[
+  数式フォントは既定で Typst 内蔵の New Computer Modern Math です．`math-font: "Fira Math"` のように別のフォントを指定する場合は，そのフォントをパソコンに入れておく必要があります．
+]
+
+== 最小の例
+
+```typ
+#import "lib.typ": *
+
+#show: project.with(
+  title: "発表のタイトル",
+  authors: ("著者 1", "著者 2"),
+  institutions: ("日本大学",),
+  theme: BlackBoard,
+)
+
+= はじめに
+
+- 見出し 1 つが 1 枚のスライドになります．
+
+= 結果
+
+#theorem[定理の本文．]
+```
+
+1 枚目には自動でタイトルスライドが入り，以降は見出し（`=`）ごとに新しいスライドになります．
+
+// =============================================================
+= テーマ一覧
+<sec-theme-list>
+
+`project.with(theme: ...)` にテーマ名を書くと切り替わります．各テーマの見本は，左上からタイトルスライド，本文，定理，節の区切りスライドです．画面の下端やヘッダーには，そのテーマ独自の進捗表示（`progress-bar: true` のとき）が出ています．
+
+#let theme-entry(name, desc, progress, pages: (1, 3, 5, 4)) = block(breakable: false, below: 1.6em, {
+  set par(justify: false)
+  heading(level: 2, numbering: none, outlined: false, name)
+  v(-.4em)
+  text(9.5pt)[#raw("theme: " + name) #h(.6em) #desc]
+  linebreak()
+  text(9.5pt, fill: gray.darken(30%))[進捗表示：#progress]
+  v(.3em)
+  grid(
+    columns: (1fr, 1fr),
+    gutter: 6pt,
+    ..pages.map(p => shot(name, p)),
+  )
+})
+
+#theme-entry("default-theme", [白地に青緑．右上の丸の中にスライド番号（今 / 全体）．], [動画のシークバー風のつまみ])
+#theme-entry("BlackBoard", [深緑の黒板．木目のある木の枠，チョークと黒板消しの載った粉受け，揺れのあるチョークの線．], [ヘッダーの節一覧の下を黄チョークで塗っていく])
+#theme-entry("Simple", [白地と灰色だけの最小限の装飾．], [細い線の上に節ごとの点．通った節は塗りつぶし])
+#theme-entry("Tropical", [赤地に黄色．タイトルは角を丸めた赤い札．], [導火線が燃えていき，最後のスライドで爆弾が爆発])
+#theme-entry("StateTV", [国営放送風．濃い赤に金，★と金の二重線．], [千里馬（天馬）が下端を駆け抜け，金の帯が伸びる])
+#theme-entry("Psychedelic", [暗い紫の地に虹色の見出しと線．ネオンピンクの強調．], [虹色の尾を引いてロケットが飛ぶ])
+#theme-entry("Island", [空・海・砂浜のグラデーション．珊瑚色の札と波線．], [下端の波の上を帆船が渡っていく])
+#theme-entry("Snowfall", [雪の降る夜空．雪の結晶を並べた線．], [雪が積もっていき，先頭に雪だるま])
+#theme-entry("Frost", [氷のような明るい地につらら．定理の枠はすりガラス風．], [氷の上をスケーターが滑る])
+#theme-entry("Holiday", [深緑・赤・金のクリスマス風．キャンディ柄の線．], [電飾が端から順に点いていく])
+#theme-entry("Hatch", [朝の巣のようなクリーム色と茶色．小枝を編んだような線．スライド番号は卵の中．], [卵にひびが入っていき，最後のスライドでひよこが生まれる（`progress-bar` に関係なく常に表示）．右下は最後のスライド], pages: (1, 3, 5, 7))
+#theme-entry("Scroll", [古文書の巻物．古びた紙に左右の巻き軸，筆の線．スライド番号は朱の落款．], [羽根ペンが下端に墨の線を書き進める])
+#theme-entry("Clay", [楔形文字の粘土板．石の台に置いた粘土板に，刻んだ見出しと線，楔の模様（実在の文字ではない）．], [下端に楔が一つずつ押されていく])
+#theme-entry("Hiiro", [緋色と金．金の房飾りの付いた赤い帯と，垂れ幕のタイトル．`hiiro(logo: image("logo.png"))` でヘッダーとタイトルにロゴを載せられる（ロゴは各組織の使用規程に従って用意する）．], [下端の金の線に房が一本ずつ増えていく])
+#theme-entry("Meiji", [明治・大正のレトロモダン．生成りの紙を二重罫の枠で囲み，題名の左に朱の縦線．スライド番号は「第三頁」のように漢数字．タイトルは証書風の飾り枠．], [蒸気機関車が煙を上げて線路を走る])
+#theme-entry("Showa", [昭和レトロ．クリーム色に橙・からし・こげ茶の三本線．スライド番号はブラウン管テレビの画面に，タイトルはホーロー看板風．], [右下のカセットテープのテープが左から右のリールへ巻き取られていく])
+#theme-entry("Cyber", [近未来．濃紺に方眼のグリッドとネオンの線．題名は照準のようなカギ括弧で囲み，スライド番号は「05/14」の計器表示．], [下端のネオンのバーと「LOADING 36%」の表示．最後は「COMPLETE」])
+#theme-entry("Space", [宇宙．星と星雲の夜空に軌道の弧．スライド番号は輪のある惑星の上．], [ロケットが地球から月へ飛び，最後のスライドで月に着く])
+#theme-entry("Oshogatsu", [お正月．生成りの地に金箔を散らし，紅・金・紅の水引の線．タイトルは扇と梅で飾る．], [凧が少しずつ高く揚がっていく])
+#theme-entry("Chocolate", [チョコレート．ミルクチョコ色の地に，とろりと垂れるチョコの線．タイトルは板チョコのパネル．], [下端の板チョコが一片ずつ食べられ，最後は銀紙だけ])
+
+// =============================================================
+= 基本の使い方
+
+== `project` の引数
+
+`#show: project.with(...)` で文書全体を設定します．
+
+#table(
+  columns: (auto, auto, 1fr),
+  [引数], [既定値], [内容],
+  [`title`], [`""`], [タイトル],
+  [`title_notes`], [`none`], [タイトルに付ける脚注],
+  [`authors`], [`()`], [著者名の配列（3 人ごとに折り返し）],
+  [`institutions`], [`()`], [所属の配列],
+  [`date`], [`""`], [日付],
+  [`theme`], [`default-theme`], [テーマ（@sec-theme-list の 20 種類，または自作）],
+  [`size`], [`18pt`], [本文の文字サイズ],
+  [`header-outline`], [`false`], [ヘッダーに節の一覧を出す],
+  [`header-number`], [`false`], [見出しに節番号を付ける],
+  [`header-numbering_inf`], [`3`], [このレベル未満の見出しにだけ番号を付ける],
+  [`footer`], [`none`], [フッターの内容],
+  [`body-font`, `sans-font`], [`"M PLUS 2"`], [本文と太字のフォント],
+  [`math-font`], [New Computer Modern Math], [数式のフォント],
+  [`default_color_p`], [`none`], [テーマの強調色を上書き],
+  [`emph_color_p`], [`none`], [枠のタイトル文字の色を上書き],
+  [`textcolor`], [`none`], [本文の色を上書き],
+  [`progress-bar`], [`false`], [進捗表示を出す（@sec-extra）],
+  [`section-slides`], [`false`], [節ごとに区切りスライドを入れる],
+  [`handout`], [`false`], [配布用にまとめる],
+)
+
+== 見出しとスライド
+
+見出しがスライドの区切りです．
+
+- `= 見出し`：新しいスライド．ヘッダーの節一覧と目次に載ります．
+- `== 見出し`：新しいスライド．節一覧と目次には載りません．
+- `==`（題名なし）：題名のないスライド．
+
+`#slide` を使うと，題名・ラベル・レベルを指定してスライドを作れます．動的スライド（@sec-dynamic）は `#slide` の中で使います．
+
+```typ
+#slide(title: [スライドの題名], slabel: "intro", level: 1)[
+  本文
+]
+```
+
+#table(
+  columns: (auto, 1fr),
+  [引数], [内容],
+  [`title`], [題名],
+  [`slabel`], [ラベル（文字列）．番号の参照やボタンの飛び先に使う],
+  [`level`], [見出しのレベル．1 なら節一覧と目次に載る],
+  [`outlined`], [`false` にすると節一覧と目次に載せない],
+  [`subslides`], [サブスライドの枚数を手動で増やす（通常は自動）],
+)
+
+== 目次・スライド番号・ボタン
+
+```typ
+#slide-outline()                     // 目次（節の名前とスライド番号）
+#slide-outline(n_columns: 2)         // 2 段組みの目次
+#showslidenumber()                   // 今のスライド番号
+#showslidenumber(label: <intro>)     // ラベルを付けたスライドの番号
+#button(<intro>)[最初へ]             // ラベルのスライドへ飛ぶボタン
+```
+
+ボタンの見た目はテーマに合わせて変わります（BlackBoard ならチョークの縁取り，StateTV なら金地に ★ など）．`#button(<intro>, fill: eastern)[...]` のように `fill` や `stroke` を指定すると，好きな色のボタンにできます．
+
+見出しの後ろに `<ラベル>` を書くと，そのスライドにラベルが付きます．
+
+```typ
+= はじめに
+<intro>
+```
+
+== フッター
+
+`footer` に好きな内容を渡せます．たとえば左に著者名，右に短い題名を出すには次のようにします．
+
+```typ
+#show: project.with(
+  footer: grid(columns: (1fr, 1fr), [Author Name], align(right)[Short Title]),
+  ...
+)
+```
+
+// =============================================================
+= 動的スライドと定理
+<sec-dynamic>
+
+== 段階的な表示
+
+`#slide` の中で次の関数を使うと，1 つのスライドが複数のページ（サブスライド）に分かれ，めくるごとに内容が現れます．必要な枚数は自動で数えます．
+
+#note[
+  サブスライドの番号は *0 から* 始まります．1 枚目が 0 番，2 枚目が 1 番です．`#only(1)` は 2 枚目に出ます．
+]
+
+#table(
+  columns: (auto, 1fr),
+  [書き方], [表示されるページ],
+  [`#only(2)[...]`], [3 枚目だけ],
+  [`#only((1, 3))[...]`], [2 枚目と 4 枚目],
+  [`#onlya(2)[...]`], [3 枚目以降],
+  [`#pause[...]`], [書いた順に 1 枚ずつ（1 つ目の pause は 2 枚目から）],
+)
+
+```typ
+#slide(title: [段階的な表示])[
+  - 最初から見えている
+  #pause[- 2 枚目で現れる]
+  #pause[- 3 枚目で現れる]
+  #only(1)[2 枚目だけの注釈]
+]
+```
+
+=== 見えていないときの扱い（`mode`）
+
+各関数に `mode` を指定すると，まだ表示しない部分の扱いを変えられます．
+
+#table(
+  columns: (auto, 1fr),
+  [`mode`], [見えていないときの扱い],
+  [`none`（既定）], [何も描かない．後ろの内容が詰まる],
+  [`"h"`], [見えないが場所は確保する．めくっても配置が動かない],
+  [`"t"`], [薄く表示する（先に予告したいとき）],
+)
+
+=== CeTZ の図を段階的に描く
+
+CeTZ のキャンバスの中では `conly` を使います．キャンバス全体を `context` で囲みます．
+
+```typ
+#context cetz.canvas({
+  import cetz.draw: *
+  rect((0, 0), (4, 3), name: "box")
+  conly(1, circle("box.center", radius: 1))          // 2 枚目だけ
+  conly((2, 3), line("box.south-west", "box.north-east"))
+})
+```
+
+== 定理と証明
+
+```typ
+#theorem(title: "存在定理")[本文]
+#prop[命題の本文]
+#lemma[補題]   #cor[系]   #claim[主張]
+#definition[定義]   #assumption[仮定]
+#theorem(kind: "定理")[種類の名前は自由に変えられる]
+#proof[証明の本文]
+```
+
+番号は種類（`kind`）ごとに 1, 2, 3, … と自動で付きます．動的スライドで同じ定理が何枚に出ても，番号は 1 回分しか進みません．
+
+参照したいときだけ `label` を付け，本文から `@ラベル` で参照します．参照は「Theorem 2」のように表示され，クリックするとその定理へ飛びます．
+
+```typ
+#theorem(label: "main")[主定理]
+@main より次が言える．
+```
+
+== 箱
+
+番号の付かない箱には `bbox` を使います．色を指定しなければテーマの色になります．
+
+```typ
+#bbox(title: "まとめ")[箱の中身]
+#bbox(title: "注意", title_color: white, boxcolor: red)[色を指定した箱]
+```
+
+// =============================================================
+= 便利機能
+<sec-extra>
+
+== 進捗表示
+
+`progress-bar: true` にすると，発表がどこまで進んだかを表示します．表示の仕方はテーマごとに違います（@sec-theme-list）．付録では表示しません．
+
+== 節の区切りスライド
+
+`section-slides: true` にすると，`=` の見出しの前に，節の題名と節の一覧（今の節を強調）だけのスライドが自動で入ります．節の多い長い発表で，今どこにいるかを示すのに便利です．区切りスライドはスライド番号に数えません．
+
+== ハンドアウト
+
+`handout: true` にすると，動的スライドを「全部表示した状態」の 1 枚にまとめて出力します．同じソースから配布・印刷用の PDF が作れます．
+
+```typ
+#show: project.with(handout: true, ...)
+```
+
+== 付録
+
+`#show: appendix` と書くと，それ以降が付録になります．
+
+- スライド番号は A1, A2, … となり，本編の番号（「3/14」の 14）には数えません．
+- 見出し番号は A, B, … になり，ヘッダーの節一覧も付録の節だけに切り替わります．
+- 目次に付録も載せたいときは `#slide-outline(appendix: true)` を使います．
+
+質疑応答用の予備スライドに便利です．本編と付録の間は，ボタンで行き来できます．
+
+```typ
+= 主結果
+詳しい証明は付録へ #button(<proof-detail>)[付録へ]
+
+#show: appendix
+
+= 証明の詳細
+<proof-detail>
+...
+#return-button(<main-result>)       // 「戻る」ボタン
+```
+
+== 段組み
+
+```typ
+#cols[左の列][右の列]                          // 同じ幅で 2 段
+#cols(columns: (2fr, 1fr))[図][説明]           // 幅の比を指定
+#cols[1 列目][2 列目][3 列目]                   // 3 段
+#cols(gutter: 2em, align: horizon)[...][...]   // 間隔と縦の揃え方
+```
+
+// =============================================================
+= テーマの自作
+<sec-theme-make>
+
+テーマは次のキーを持つ辞書です．既存のテーマは `src/themes.typ` にあります．
+
+#table(
+  columns: (auto, 1fr),
+  [キー], [内容],
+  [`slide_theme`], [各スライドのヘッダーを描く関数 `(title, now:, end:, color:, tcolor:, current-headings:, outline:) => content`],
+  [`title_theme`], [タイトルスライドを描く関数 `(title:, authors:, institutions:, date:, color:, tcolor:, ..) => content`],
+  [`page_theme`], [ページ全体の設定 `(footer:, body) => content`．背景や文字色をここで決める],
+  [`default-color`], [強調色．箇条書きの記号，太字，定理の枠に使う],
+  [`emph-color`], [定理の枠のタイトル文字の色],
+  [`box-fill`（省略可）], [定理の枠の本文の背景色],
+  [`accent-color`（省略可）], [区切りスライドと進捗表示の色（なければ `default-color`）],
+  [`progress_theme`（省略可）], [進捗表示を描く関数 `(ratio, accent) => content`．座標はページ全体],
+  [`section_theme`（省略可）], [区切りスライドを描く関数 `(it, color) => content`],
+  [`button_theme`（省略可）], [ボタンを描く関数 `(body, color, tcolor) => content`],
+)
+
+== 例：紺と橙のテーマ
+
+`src/themes.typ` にある部品 `_header`（ヘッダー）と `_title-slide`（タイトル）を使うと，数行で作れます．
+
+```typ
+#import "lib.typ": *
+#import "src/themes.typ": _header, _title-slide, _title-args
+
+#let MyTheme = (
+  slide_theme: (title, now: 0, end: 0, color: navy, tcolor: white,
+                current-headings: 0, outline: false) => _header(
+    title, now: now, end: end, outline: outline,
+    outline-color: navy, current-headings: current-headings,
+    title-fmt: t => text(size: 1.1em, fill: navy, t),
+    rule: 3pt + orange,
+  ),
+  title_theme: (color: navy, tcolor: white, ..args) => _title-slide(
+    .._title-args(args),
+    title-fmt: t => text(fill: navy, t),
+  ),
+  page_theme: (footer: none, body) => {
+    set page(fill: white, footer: footer)
+    body
+  },
+  default-color: navy,
+  emph-color: white,
+)
+
+#show: project.with(title: "自作テーマ", theme: MyTheme)
+```
+
+`_header` には，ほかに次の引数があります．
+
+#table(
+  columns: (auto, 1fr),
+  [引数], [内容],
+  [`number-fmt`], [スライド番号の描き方 `(now, end) => content`],
+  [`rule`], [見出しの下の線の stroke，または好きな飾り線を返す関数 `() => content`],
+  [`rule2`], [2 本目の細い線（二重線にしたいとき）],
+  [`badge`], [線の右端に重ねて描くもの `(now, end) => content`],
+  [`top`], [ヘッダー上端の余白],
+)
