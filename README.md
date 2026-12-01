@@ -17,7 +17,7 @@ Typst 0.15.1 用の学術発表スライドテンプレート。
 
 - パソコンにインストールするか，プロジェクト内の `fonts` フォルダに置いて `--font-path fonts` を付けてコンパイルします。Web アプリではプロジェクトにアップロードしてください。
 - **M PLUS 2 が無くても文字化けはしません。** 警告が出たうえで，日本語は手元にある別の日本語フォントで表示されます。好きなフォントを使うなら `body-font:` と `sans-font:` で指定できます。
-- **Font Awesome が必要なのは一部のテーマだけ**です（Tropical，StateTV，Psychedelic，Island，Snowfall，Frost，Holiday，Scroll の飾りと進捗表示）。default-theme，BlackBoard，Simple，Hatch，Clay，Hiiro，Meiji，Showa，Cyber，Space，Oshogatsu，Chocolate，Notebook，Sakura，Washi，Terracotta は無くても崩れません。
+- **Font Awesome が必要なのは一部のテーマだけ**です（Tropical，StateTV，Psychedelic，Island，Snowfall，Frost，Holiday，Scroll の飾りと進捗表示）。default-theme，BlackBoard，Simple，Hatch，Clay，Hiiro，Meiji，Showa，Cyber，Space，Oshogatsu，Chocolate，Notebook，Sakura，Washi，Terracotta，Protest は無くても崩れません。
 
 ## 使い方
 
@@ -40,7 +40,7 @@ VS Code (Tinymist) の場合は設定 `tinymist.fontPaths` に `fonts` を追加
 | `src/theorem.typ` | `theorem`, `prop`, `lemma`, …, `proof`, `bbox` |
 | `src/navigation.typ` | `slide-outline`, `showslidenumber`, `button`, `return-button`, `appendix` |
 | `src/layout.typ` | `cols`（段組み） |
-| `src/themes.typ` | `default-theme`, `BlackBoard`, `Simple`, `Tropical`, `StateTV`, `Psychedelic`, `Island`, `Snowfall`, `Frost`, `Holiday`, `Hatch`, `Scroll`, `Clay`, `Hiiro`（ロゴ付きは `hiiro(logo: image("logo.png"))`）, `Meiji`, `Showa`, `Cyber`, `Space`, `Oshogatsu`, `Chocolate`, `Notebook`, `Sakura`, `Washi`, `Terracotta` |
+| `src/themes.typ` | `default-theme`, `BlackBoard`, `Simple`, `Tropical`, `StateTV`, `Psychedelic`, `Island`, `Snowfall`, `Frost`, `Holiday`, `Hatch`, `Scroll`, `Clay`, `Hiiro`（ロゴ付きは `hiiro(logo: image("logo.png"))`）, `Meiji`, `Showa`, `Cyber`, `Space`, `Oshogatsu`, `Chocolate`, `Notebook`, `Sakura`, `Washi`, `Terracotta`, `Protest` |
 | `fonts/` | 手元用のフォント置き場（配布物には含めない） |
 | `docs/` | 解説書 `guide.pdf` とその元ファイル（`guide.typ`，テーマ見本 `gallery.typ`，`themes/`） |
 

@@ -67,7 +67,7 @@
     text(10pt, fill: gray)[version 0.2.0 ・ Typst 0.15.1 対応]
   })
   v(1.4cm)
-  let names = ("default-theme", "BlackBoard", "Simple", "Tropical", "StateTV", "Psychedelic", "Island", "Snowfall", "Frost", "Holiday", "Hatch", "Scroll", "Clay", "Hiiro", "Meiji", "Showa", "Cyber", "Space", "Oshogatsu", "Chocolate")
+  let names = ("default-theme", "BlackBoard", "Simple", "Tropical", "StateTV", "Psychedelic", "Island", "Snowfall", "Frost", "Holiday", "Hatch", "Scroll", "Clay", "Hiiro", "Meiji", "Showa", "Cyber", "Space", "Oshogatsu", "Chocolate", "Notebook", "Sakura", "Washi", "Terracotta", "Protest")
   // 4 枚ずつ並べ，最後の段は中央に寄せる
   let gap = 5pt
   let w = (17cm - 3 * gap) / 4
@@ -82,7 +82,7 @@
 // =============================================================
 = はじめに
 
-zemi-slides は，経済学などの学術発表を想定したスライドのテンプレートです．見出しを書くだけでスライドが区切られ，定理環境，段階的に表示する動的スライド，目次やスライド番号，20 種類のテーマなどが使えます．
+zemi-slides は，経済学などの学術発表を想定したスライドのテンプレートです．見出しを書くだけでスライドが区切られ，定理環境，段階的に表示する動的スライド，目次やスライド番号，25 種類のテーマなどが使えます．
 
 == フォルダの構成
 
@@ -97,7 +97,7 @@ zemi-slides は，経済学などの学術発表を想定したスライドの�
   [`src/theorem.typ`], [定理環境，証明，箱],
   [`src/navigation.typ`], [目次，スライド番号，ボタン，付録],
   [`src/layout.typ`], [段組み `cols`],
-  [`src/themes.typ`], [20 種類のテーマ],
+  [`src/themes.typ`], [25 種類のテーマ],
   [`fonts/`], [手元用のフォント置き場（配布物には含めない）],
   [`docs/`], [この解説書と，テーマ見本の元ファイル],
 )
@@ -116,7 +116,7 @@ zemi-slides は，経済学などの学術発表を想定したスライドの�
 パソコンにインストールするか，プロジェクト内の `fonts` フォルダに置きます．Web アプリではプロジェクトにアップロードします．
 
 - M PLUS 2 が無くても文字化けはしません．警告が出たうえで，日本語は手元にある別の日本語フォントで表示されます．好きなフォントを使うなら `body-font:` と `sans-font:` で指定します．
-- Font Awesome が必要なのは一部のテーマだけです（Tropical，StateTV，Psychedelic，Island，Snowfall，Frost，Holiday，Scroll の飾りと進捗表示）．default-theme，BlackBoard，Simple，Hatch，Clay，Hiiro，Meiji，Showa，Cyber，Space，Oshogatsu，Chocolate は無くても崩れません．
+- Font Awesome が必要なのは一部のテーマだけです（Tropical，StateTV，Psychedelic，Island，Snowfall，Frost，Holiday，Scroll の飾りと進捗表示）．default-theme，BlackBoard，Simple，Hatch，Clay，Hiiro，Meiji，Showa，Cyber，Space，Oshogatsu，Chocolate，Notebook，Sakura，Washi，Terracotta，Protest は無くても崩れません．
 
 == コンパイルの仕方
 
@@ -197,6 +197,11 @@ VS Code の Tinymist を使う場合は，設定の `tinymist.fontPaths` に `fo
 #theme-entry("Space", [宇宙．星と星雲の夜空に軌道の弧．スライド番号は輪のある惑星の上．], [ロケットが地球から月へ飛び，最後のスライドで月に着く])
 #theme-entry("Oshogatsu", [お正月．生成りの地に金箔を散らし，紅・金・紅の水引の線．タイトルは扇と梅で飾る．], [凧が少しずつ高く揚がっていく])
 #theme-entry("Chocolate", [チョコレート．ミルクチョコ色の地に，とろりと垂れるチョコの線．タイトルは板チョコのパネル．], [下端の板チョコが一片ずつ食べられ，最後は銀紙だけ])
+#theme-entry("Notebook", [大学ノート．罫線と赤い余白線，左端にリングの穴．スライド番号はノートの「No.」欄，タイトルは表紙のラベル．], [鉛筆が下端に線を引き進める])
+#theme-entry("Sakura", [桜．淡い桜色の地に花びらが舞い，見出しの下は花の付いた枝．スライド番号は桜の花の真ん中．], [下端に並んだつぼみが，左から順に咲いていく])
+#theme-entry("Washi", [和紙と墨．繊維の入った紙に筆の線．スライド番号は縦に並べた漢数字，タイトルは薄墨の円相と朱の判子．], [下端に朱の判子が一つずつ押されていく])
+#theme-entry("Terracotta", [温かみのある落ち着いた紙面．アイボリーの地にテラコッタの差し色，見出しはセリフ体．余白を広くとった静かなデザイン．], [文章を書き進めるように，線の先にカーソルが付いて伸びていく])
+#theme-entry("Protest", [抗議．段ボールのプラカードに題名，スライド番号は投票用紙のチェック欄．区切りスライドの背景に独占モデルの需要曲線と限界収入．配色は段ボール・黒・白だけで，特定の政党や運動を連想させない．], [下端の群衆が一人ずつ増えていき，最後のスライドで画面いっぱいになる])
 
 // =============================================================
 = 基本の使い方
@@ -213,7 +218,7 @@ VS Code の Tinymist を使う場合は，設定の `tinymist.fontPaths` に `fo
   [`authors`], [`()`], [著者名の配列（3 人ごとに折り返し）],
   [`institutions`], [`()`], [所属の配列],
   [`date`], [`""`], [日付],
-  [`theme`], [`default-theme`], [テーマ（@sec-theme-list の 20 種類，または自作）],
+  [`theme`], [`default-theme`], [テーマ（@sec-theme-list の 25 種類，または自作）],
   [`size`], [`18pt`], [本文の文字サイズ],
   [`header-outline`], [`false`], [ヘッダーに節の一覧を出す],
   [`header-number`], [`false`], [見出しに節番号を付ける],

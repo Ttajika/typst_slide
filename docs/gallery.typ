@@ -5,7 +5,7 @@
 #let themes = (
   default-theme: default-theme, BlackBoard: BlackBoard, Simple: Simple, Tropical: Tropical,
   StateTV: StateTV, Psychedelic: Psychedelic, Island: Island,
-  Snowfall: Snowfall, Frost: Frost, Holiday: Holiday, Hatch: Hatch, Scroll: Scroll, Clay: Clay, Hiiro: Hiiro, Meiji: Meiji, Showa: Showa, Cyber: Cyber, Space: Space, Oshogatsu: Oshogatsu, Chocolate: Chocolate,
+  Snowfall: Snowfall, Frost: Frost, Holiday: Holiday, Hatch: Hatch, Scroll: Scroll, Clay: Clay, Hiiro: Hiiro, Meiji: Meiji, Showa: Showa, Cyber: Cyber, Space: Space, Oshogatsu: Oshogatsu, Chocolate: Chocolate, Notebook: Notebook, Sakura: Sakura, Washi: Washi, Terracotta: Terracotta, Protest: Protest,
 )
 
 #show: project.with(

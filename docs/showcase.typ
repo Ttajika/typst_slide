@@ -12,7 +12,7 @@
 #let names = (
   "default-theme", "BlackBoard", "Simple", "Tropical", "StateTV", "Psychedelic", "Island",
   "Snowfall", "Frost", "Holiday", "Hatch", "Scroll", "Clay", "Hiiro", "Meiji", "Showa",
-  "Cyber", "Space", "Oshogatsu", "Chocolate",
+  "Cyber", "Space", "Oshogatsu", "Chocolate", "Notebook", "Sakura", "Washi", "Terracotta", "Protest",
 )
 
 // 拡大部分は docs/make_crops.py で docs/showcase/crops/ に切り出した PNG を使う

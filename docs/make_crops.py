@@ -7,7 +7,7 @@ DPI = 220
 W, H = 841.89, 473.56          # スライドの大きさ（pt）
 NAMES = ["default-theme", "BlackBoard", "Simple", "Tropical", "StateTV", "Psychedelic", "Island",
          "Snowfall", "Frost", "Holiday", "Hatch", "Scroll", "Clay", "Hiiro", "Meiji", "Showa",
-         "Cyber", "Space", "Oshogatsu", "Chocolate", "Notebook", "Sakura", "Washi", "Terracotta"]
+         "Cyber", "Space", "Oshogatsu", "Chocolate", "Notebook", "Sakura", "Washi", "Terracotta", "Protest"]
 # (ページ, x0, y0, x1, y1)：スライド上の割合
 NUMBER = (3, .70, 0, 1, .24)
 PROGRESS = (5, 0, .84, 1, 1)
@@ -16,6 +16,7 @@ SPECIAL = {
     "Hatch": {"progress": (7, .70, 0, 1, .24)},
     "Showa": {"progress": (5, .62, .76, 1, 1)},
     "Hiiro": {"number": (3, .70, 0, 1, .2)},
+    "Protest": {"progress": (7, 0, .74, 1, 1)},
 }
 
 root = pathlib.Path(__file__).parent
