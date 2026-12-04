@@ -467,22 +467,45 @@ CeTZ のキャンバスの中では `conly` を使います．キャンバス全
 }
 
 == 隅の注意書き（`caution-box`）
+<sec-caution>
 
-スライドの隅に小さな注意書きを置きます．「前回からの変更点」などに便利です．色はテーマの背景から自動で決まります．
+スライドの隅に小さな注意書きを置きます．「前回からの変更点」などに便利です．板（`popup`）と同じく，デザインはテーマごとに違います（黒板のチョークの走り書き，ノートの鉛筆書き，ログ行，荷札，落款付きの短冊など）．
 
 ```typ
 #caution-box[前回からの変更点：推定方法を修正]
-#caution-box(pos: top + right, dy: 40pt, icon: fa-icon("circle-info"))[...]
+#caution-box(pos: top + right, dy: 40pt, icon: none)[...]   // 印なし
 ```
 
 #table(
   columns: (auto, auto, 1fr),
   [引数], [既定値], [内容],
-  [`pos`, `dx`, `dy`], [`bottom + right`, `-12pt`, `12pt`], [置く場所．フッターと重なるときは `dy` を負にする],
+  [`pos`, `dx`, `dy`], [`bottom + right`, `-12pt`, `12pt`], [置く場所．フッターや進捗表示と重なるときは `dy` を負にする],
   [`width`], [`auto`], [幅],
-  [`icon`], [`fa-icon("clock-rotate-left")`], [左上に張り出すアイコン．`none` で消す],
-  [`fill`, `stroke`], [`auto`], [色を個別に変えたいとき],
+  [`icon`], [`auto`], [印．`auto` ならテーマの印，`none` で消す．Washi と Scroll では落款の中の字になる],
+  [`fill`, `stroke`, `accent`], [`auto`], [色を個別に変えたいとき],
+  [`style`], [`auto`], [描き方を個別に差し替える関数（@sec-caution-theme の `caution_theme` と同じ形）],
 )
+
+#note[*テーマごとの注意書き．* 各テーマの見本の最後のスライドの右下です．]
+
+#{
+  let names = ("default-theme", "BlackBoard", "Simple", "Tropical", "StateTV", "Psychedelic", "Island", "Snowfall", "Frost", "Holiday", "Hatch", "Scroll", "Clay", "Hiiro", "Meiji", "Showa", "Cyber", "Space", "Oshogatsu", "Chocolate", "Notebook", "Sakura", "Washi", "Terracotta", "Protest")
+  // 見本の最後のスライドの右下だけを切り出す
+  //   セルの幅 cw を測り，スライドを k 倍に拡大して，右端・下から 4〜20% の帯を写す
+  let crop(n) = layout(sz => {
+    let cw = sz.width
+    let k = 1.9
+    let (iw, ih) = (cw * k, cw * k * 9 / 16)
+    let h = ih * .16
+    block(stroke: .5pt + gray.lighten(30%), width: cw, height: h, clip: true, spacing: 0pt,
+      place(top + left, dx: cw - iw, dy: -(ih * .96 - h), image("themes/" + n + ".pdf", page: 8, width: iw, height: ih)))
+  })
+  grid(
+    columns: (1fr,) * 3,
+    gutter: 6pt,
+    ..names.map(n => stack(spacing: 2pt, crop(n), align(center, text(8pt, fill: gray.darken(30%), n)))),
+  )
+}
 
 == 段組み
 
@@ -513,6 +536,7 @@ CeTZ のキャンバスの中では `conly` を使います．キャンバス全
   [`section_theme`（省略可）], [区切りスライドを描く関数 `(it, color) => content`],
   [`button_theme`（省略可）], [ボタンを描く関数 `(body, color, tcolor) => content`],
   [`popup_theme`（省略可）], [`popup` の板を描く関数 `(body, title:, icon:, width:, accent:, fill:, stroke:) => content`（@sec-popup-theme）],
+  [`caution_theme`（省略可）], [`caution-box` を描く関数 `(content, icon:, width:, accent:, fill:, stroke:) => content`（@sec-caution-theme）],
 )
 
 == 例：紺と橙のテーマ
@@ -580,4 +604,23 @@ CeTZ のキャンバスの中では `conly` を使います．キャンバス全
 }
 
 #let MyTheme = (..., popup_theme: my-popup)
+```
+
+== 隅の注意書きのデザイン（`caution_theme`）
+<sec-caution-theme>
+
+`caution_theme` は注意書きの箱を返す関数です．置く場所は `caution-box` の側で決めるので，箱そのものだけを描きます．`icon` は利用者の指定で，指定がなければ `auto` なので，テーマの好きな印を使います（`none` なら印を出さない）．`src/themes.typ` の `_ct`（印と本文を組む）と `_ct-mark`（`auto` / `none` / 中身から印を決める）を使うと短く書けます．
+
+```typ
+#import "src/themes.typ": _ct, _ct-mark
+
+#let my-caution(content, icon: auto, width: auto, accent: navy,
+                fill: auto, stroke: auto) = box(
+  width: width, inset: (x: 9pt, y: 5pt), radius: 10pt,
+  fill: if fill == auto { orange.lighten(80%) } else { fill },
+  stroke: if stroke == auto { 1pt + orange } else { stroke },
+  _ct(content, _ct-mark(icon, text(fill: orange)[▲]), ink: navy),
+)
+
+#let MyTheme = (..., caution_theme: my-caution)
 ```

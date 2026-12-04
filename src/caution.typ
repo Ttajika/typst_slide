@@ -3,21 +3,20 @@
 // =============================================================
 //
 //  例：#caution-box[前回からの変更点：推定方法を修正]
-//  色はテーマの背景色（page.fill）から自動で決める．背景が画像やパターンで
-//  色でないテーマでは，文字色から明暗を判断して半透明の箱にする．
+//  既定の箱の色はテーマの背景色（page.fill）から自動で決める．背景が画像や
+//  パターンで色でないテーマでは，文字色から明暗を判断して半透明の箱にする．
 //  fill / stroke を指定すればそちらが優先される．
+//
+//  テーマで箱のデザインを変えるには，テーマの辞書に
+//    caution_theme: (content, icon:, width:, accent:, fill:, stroke:) => content
+//  を入れる（icon は利用者の指定．指定がなければ auto なので，テーマの好きな印を使う．
+//  none なら印を出さない）．置く場所（pos / dx / dy）は caution-box 側で決める．
 
-#import "config.typ": fa-icon
+#import "config.typ": fa-icon, _heading-info, _caution-style
 
-#let caution-box(
-  content,
-  pos: bottom + right,
-  dx: -12pt, dy: 12pt,
-  width: auto,
-  icon: fa-icon("clock-rotate-left"),
-  fill: auto,
-  stroke: auto,
-) = context {
+// 既定の箱：左上角にアイコンのバッジが張り出す角丸の箱
+#let default-caution(content, icon: auto, width: auto, accent: blue, fill: auto, stroke: auto) = context {
+  let icon = if icon == auto { fa-icon("clock-rotate-left") } else { icon }
   // 基準となる背景色・バッジ色・アイコン色を決める
   let (bg, auto-fill, auto-stroke, badge, icon-fill) = if type(page.fill) == color {
     let bg = page.fill
@@ -38,28 +37,53 @@
   let box-fill   = if fill == auto { auto-fill } else { fill }
   let box-stroke = if stroke == auto { auto-stroke } else { stroke }
 
-  place(pos, dx: dx, dy: dy,
-    block(
-      fill: box-fill,
-      stroke: box-stroke,
-      radius: 6pt,
-      inset: (x: 8pt, y: 6pt),
-      width: width,
-    )[
-      // 左上角に張り出すアイコンバッジ
-      // place の基準は inset の内側なので，inset 分＋はみ出し分を負で指定
-      #if icon != none {
-        place(top + left, dx: -8pt - 6pt, dy: -6pt - 6pt,
-          box(
-            fill: badge,
-            radius: 50%,
-            inset: 3pt,
-          )[#text(size: 0.7em, fill: icon-fill)[#icon]]
-        )
-      }
-      #set align(left)
-      #set text(size: 0.85em)
-      #content
-    ]
-  )
+  block(
+    fill: box-fill,
+    stroke: box-stroke,
+    radius: 6pt,
+    inset: (x: 8pt, y: 6pt),
+    width: width,
+    spacing: 0pt,
+  )[
+    // 左上角に張り出すアイコンバッジ
+    // place の基準は inset の内側なので，inset 分＋はみ出し分を負で指定
+    #if icon != none {
+      place(top + left, dx: -8pt - 6pt, dy: -6pt - 6pt,
+        box(
+          fill: badge,
+          radius: 50%,
+          inset: 3pt,
+        )[#text(size: 0.7em, fill: icon-fill)[#icon]]
+      )
+    }
+    #set align(left)
+    #set text(size: 0.85em)
+    #content
+  ]
+}
+
+// スライドの隅に置く注意書き
+//   pos, dx, dy : 置く場所（place と同じ）
+//   width       : 幅（既定 auto）
+//   icon        : 印．auto ならテーマの既定，none で消す
+//   fill, stroke, accent : 色を上書きしたいとき
+//   style       : 箱の描き方を個別に変えたいとき（caution_theme と同じ形の関数）
+#let caution-box(
+  content,
+  pos: bottom + right,
+  dx: -12pt, dy: 12pt,
+  width: auto,
+  icon: auto,
+  fill: auto,
+  stroke: auto,
+  accent: auto,
+  style: auto,
+) = context {
+  let accent = if accent == auto { _heading-info.get().accent } else { accent }
+  let style = if style == auto { _caution-style.get() } else { style }
+  let style = if style == none { default-caution } else { style }
+  place(pos, dx: dx, dy: dy, layout(region => {
+    let w = if width == auto { auto } else if type(width) == ratio { region.width * width } else if type(width) == relative { region.width * width.ratio + width.length } else { width }
+    style(content, icon: icon, width: w, accent: accent, fill: fill, stroke: stroke)
+  }))
 }

@@ -23,6 +23,21 @@
 
 #let _bleed = 20pt   // 左マージン分．線を画面の端まで伸ばすのに使う
 
+// ---- 隅の注意書き（caution-box）の共通部品 ----------------------------
+// auto なら既定値 d
+#let _or(v, d) = if v == auto { d } else { v }
+// 印（任意）＋本文．size は本文の文字の大きさ
+#let _ct(content, mark, ink: none, size: .8em, gap: .3em) = {
+  set align(left)
+  set par(first-line-indent: 0em)
+  set text(size: size)
+  set text(fill: ink) if ink != none
+  if mark != none [#mark#h(gap)]
+  content
+}
+// icon（auto / none / 中身）から印を決める
+#let _ct-mark(icon, d) = if icon == auto { d } else { icon }
+
 // ---- 板（popup）の共通部品 ----------------------------------------
 // 見出し（任意）＋本文．各テーマの板の中身に使う
 //   ink: 本文の色, head: 見出しの色, head-fmt: 見出しの描き方（t => content）
@@ -413,7 +428,48 @@
   rotate(-1.2deg, reflow: true, _with-shadow(card, dx: 2pt, dy: 5pt, radius: 1.5pt, fill: black.transparentize(50%), over: magnet))
 }
 
+// 隅の注意書き：黒板の隅に黄チョークで書いて，手書きの四角で囲んだ走り書き
+#let _bb-caution(content, icon: auto, width: auto, accent: _bb-yellow, fill: auto, stroke: auto) = {
+  let mark = if icon == auto { text(weight: 700)[※] } else if icon == none { none } else { icon }
+  let body = box(width: width, inset: (x: 10pt, y: 7pt), {
+    set align(left)
+    set text(size: .8em, fill: if fill == auto { _bb-yellow } else { fill })
+    if mark != none [#mark #h(.25em)]
+    content
+  })
+  // 測った大きさに合わせて，角で少しはみ出す揺れた線を 4 本（2 回なぞる）
+  layout(region => {
+    let s = measure(body, width: region.width)
+    let paint = if stroke == auto { _bb-yellow } else { stroke.paint }
+    // (x0, y0) から (x1, y1) まで，途中を少し揺らした線
+    let wobbly(p0, p1, seed, t) = {
+      let n = 8
+      let r = _rand(n + 1, seed: seed)
+      let pts = range(n + 1).map(i => {
+        let f = i / n
+        let (x, y) = (p0.at(0) + (p1.at(0) - p0.at(0)) * f, p0.at(1) + (p1.at(1) - p0.at(1)) * f)
+        let d = (r.at(i) - .5) * 1.4pt
+        if p0.at(1) == p1.at(1) { (x, y + d) } else { (x + d, y) }
+      })
+      place(curve(stroke: (paint: paint.transparentize(t), thickness: 1.5pt, cap: "round", join: "round"),
+        curve.move(pts.first()), ..pts.slice(1).map(q => curve.line(q))))
+    }
+    let (w, h, o) = (s.width, s.height, 3pt)
+    box(width: w, height: h, {
+      place(body)
+      for (k, (dx, dy, t)) in ((0pt, 0pt, 15%), (1pt, -.8pt, 60%)).enumerate() {
+        let sd = 11 + 20 * k
+        wobbly((-o + dx, dy), (w + o + dx, dy), sd, t)                       // 上
+        wobbly((-o + dx, h + dy), (w + o * .5 + dx, h + dy), sd + 1, t)     // 下
+        wobbly((dx, -o + dy), (dx, h + o + dy), sd + 2, t)                   // 左
+        wobbly((w + dx, -o * .5 + dy), (w + dx, h + o + dy), sd + 3, t)     // 右
+      }
+    })
+  })
+}
+
 #let BlackBoard = (
+  caution_theme: _bb-caution,
   popup_theme: _bb-popup,
   slide_theme: BB-header_slide,
   title_theme: BB-title_slide,
@@ -482,7 +538,12 @@
   _with-shadow(card, dx: 4pt, dy: 4pt, radius: 0pt, fill: black.transparentize(85%))
 }
 
+#let _sm-caution(content, icon: auto, width: auto, accent: black, fill: auto, stroke: auto) = box(width: width,
+  fill: _or(fill, none), stroke: _or(stroke, (left: 2pt + black)), inset: (left: 7pt, right: 4pt, y: 3pt),
+  _ct(content, _ct-mark(icon, text(weight: 700)[Note:]), ink: black.lighten(25%)))
+
 #let Simple = (
+  caution_theme: _sm-caution,
   popup_theme: _sm-popup,
   slide_theme: Simple-header_slide,
   title_theme: Simple-title_slide,
@@ -579,7 +640,12 @@
   _with-shadow(card, dx: 4pt, dy: 5pt, radius: (top-left: 4pt, rest: 18pt), fill: black.transparentize(55%))
 }
 
+#let _tr-caution(content, icon: auto, width: auto, accent: red, fill: auto, stroke: auto) = box(width: width,
+  fill: _or(fill, yellow.lighten(40%)), stroke: _or(stroke, 1.5pt + red.darken(30%)), radius: 12pt, inset: (x: 10pt, y: 5pt),
+  _ct(content, _ct-mark(icon, text(fill: gradient.linear(orange, red, angle: 90deg), fa-icon("fire", solid: true))), ink: red.darken(40%)))
+
 #let Tropical = (
+  caution_theme: _tr-caution,
   popup_theme: _tr-popup,
   slide_theme: Tropical-header_slide,
   title_theme: Tropical-title_slide,
@@ -676,7 +742,13 @@
   _with-shadow(card, dx: 4pt, dy: 4pt, radius: 0pt, fill: black.transparentize(45%))
 }
 
+// 速報テロップ：金の「速報」札に続けてクリームの文字
+#let _st-caution(content, icon: auto, width: auto, accent: _st-gold, fill: auto, stroke: auto) = box(width: width,
+  fill: _or(fill, _st-red.darken(25%)), stroke: _or(stroke, 1.5pt + _st-gold), inset: (left: 3pt, right: 10pt, y: 3pt),
+  _ct(content, _ct-mark(icon, box(fill: _st-gold, inset: (x: 5pt, y: 2pt), text(size: .9em, weight: 700, fill: _st-red)[速報])), ink: _st-cream, gap: .5em))
+
 #let StateTV = (
+  caution_theme: _st-caution,
   popup_theme: _st-popup,
   slide_theme: StateTV-header_slide,
   title_theme: StateTV-title_slide,
@@ -763,7 +835,12 @@
     under: s => place(dx: -6pt, dy: -6pt, rect(width: s.width + 12pt, height: s.height + 12pt, radius: 20pt, fill: _ps-pink.transparentize(80%))))
 }
 
+#let _ps-caution(content, icon: auto, width: auto, accent: _ps-pink, fill: auto, stroke: auto) = box(width: width,
+  fill: _or(fill, rgb("1d0640")), stroke: _or(stroke, 2pt + gradient.linear(..std.color.map.rainbow)), radius: 14pt, inset: (x: 10pt, y: 5pt),
+  _ct(content, _ct-mark(icon, text(weight: 700, fill: _ps-rainbow)[✦✦]), ink: white))
+
 #let Psychedelic = (
+  caution_theme: _ps-caution,
   popup_theme: _ps-popup,
   slide_theme: Psychedelic-header_slide,
   title_theme: Psychedelic-title_slide,
@@ -875,7 +952,12 @@
   _with-shadow(card, dx: 3pt, dy: 5pt, radius: 12pt, fill: _is-navy.transparentize(70%), over: waves)
 }
 
+#let _is-caution(content, icon: auto, width: auto, accent: _is-coral, fill: auto, stroke: auto) = box(width: width,
+  fill: _or(fill, white), stroke: _or(stroke, (left: 4pt + _is-coral)), radius: (right: 12pt, left: 2pt), inset: (left: 8pt, right: 12pt, y: 5pt),
+  _ct(content, _ct-mark(icon, text(fill: _is-sun, fa-icon("sun", solid: true))), ink: _is-navy))
+
 #let Island = (
+  caution_theme: _is-caution,
   popup_theme: _is-popup,
   slide_theme: Island-header_slide,
   title_theme: Island-title_slide,
@@ -996,7 +1078,19 @@
   _with-shadow(card, dx: 3pt, dy: 4pt, fill: black.transparentize(50%), over: snow)
 }
 
+// 夜空色の小箱の上に雪がうっすら積もる
+#let _sn-caution(content, icon: auto, width: auto, accent: _sn-ice, fill: auto, stroke: auto) = {
+  let b = box(width: width, fill: _or(fill, _sn-night.lighten(8%)), stroke: _or(stroke, .8pt + _sn-ice.transparentize(30%)), radius: 5pt,
+    inset: (x: 9pt, top: 7pt, bottom: 5pt),
+    _ct(content, _ct-mark(icon, text(fill: white, fa-icon("snowflake", solid: true))), ink: white))
+  _with-shadow(b, fill: none, over: s => {
+    place(dx: -1.5pt, dy: -3pt, rect(width: s.width + 3pt, height: 5pt, radius: 2.5pt, fill: white))
+    for (x, r) in ((.15, 4pt), (.45, 5pt), (.8, 3.5pt)) { place(dx: s.width * x - r, dy: -r - 1pt, ellipse(width: 2 * r, height: 1.4 * r, fill: white)) }
+  })
+}
+
 #let Snowfall = (
+  caution_theme: _sn-caution,
   popup_theme: _sn-popup,
   slide_theme: Snowfall-header_slide,
   title_theme: Snowfall-title_slide,
@@ -1111,7 +1205,22 @@
   _with-shadow(card, dx: 2pt, dy: 4pt, radius: 8pt, fill: _fr-ink.transparentize(82%), over: icicles)
 }
 
+// すりガラスの小箱，下に小さなつらら
+#let _fr-caution(content, icon: auto, width: auto, accent: _fr-ice, fill: auto, stroke: auto) = {
+  let b = box(width: width, fill: _or(fill, white.transparentize(15%)), stroke: _or(stroke, 1pt + _fr-pale), radius: 5pt, inset: (x: 9pt, y: 5pt),
+    _ct(content, _ct-mark(icon, text(fill: _fr-pale.darken(15%), fa-icon("snowflake", solid: true))), ink: _fr-ink))
+  _with-shadow(b, fill: none, over: s => {
+    let n = calc.max(3, int(s.width / 22pt))
+    for k in range(1, n) {
+      let x = s.width * k / n
+      let L = (9pt, 5pt, 7pt).at(calc.rem(k, 3))
+      place(polygon(fill: _fr-pale, (x - 3pt, s.height - .5pt), (x + 3pt, s.height - .5pt), (x, s.height + L)))
+    }
+  })
+}
+
 #let Frost = (
+  caution_theme: _fr-caution,
   popup_theme: _fr-popup,
   slide_theme: Frost-header_slide,
   title_theme: Frost-title_slide,
@@ -1232,7 +1341,19 @@
   _with-shadow(card, dx: 3pt, dy: 5pt, radius: 4pt, fill: black.transparentize(55%), over: bow)
 }
 
+// プレゼントの荷札：左に穴と赤い紐
+#let _ho-caution(content, icon: auto, width: auto, accent: _ho-gold, fill: auto, stroke: auto) = {
+  let b = box(width: width, fill: _or(fill, _ho-cream), stroke: _or(stroke, 1pt + _ho-gold.darken(20%)),
+    radius: (left: 10pt, right: 2pt), inset: (left: 18pt, right: 10pt, y: 5pt),
+    _ct(content, _ct-mark(icon, text(fill: _ho-red, fa-icon("gift", solid: true))), ink: _ho-green))
+  _with-shadow(b, dx: 2pt, dy: 2pt, radius: (left: 10pt, right: 2pt), fill: black.transparentize(65%), over: s => {
+    place(dx: 6pt, dy: s.height / 2 - 3pt, circle(radius: 3pt, fill: _ho-green, stroke: 1pt + _ho-gold))
+    place(curve(stroke: (paint: _ho-red, thickness: 1.4pt, cap: "round"), curve.move((9pt, s.height / 2)), curve.quad((-6pt, s.height / 2 - 10pt), (-14pt, -6pt))))
+  })
+}
+
 #let Holiday = (
+  caution_theme: _ho-caution,
   popup_theme: _ho-popup,
   slide_theme: Holiday-header_slide,
   title_theme: Holiday-title_slide,
@@ -1405,7 +1526,12 @@
   _with-shadow(card, dx: 2pt, dy: 4pt, radius: 20pt, fill: _ha-brown.transparentize(75%), over: crack)
 }
 
+#let _ha-caution(content, icon: auto, width: auto, accent: _ha-orange, fill: auto, stroke: auto) = box(width: width,
+  fill: _or(fill, _ha-shell), stroke: _or(stroke, 1.2pt + _ha-brown.transparentize(30%)), radius: 12pt, inset: (x: 10pt, y: 5pt),
+  _ct(content, _ct-mark(icon, box(baseline: 15%, _egg-curve(9pt, 12pt, fill: _ha-yolk, stroke: 1pt + _ha-brown))), ink: _ha-ink))
+
 #let Hatch = (
+  caution_theme: _ha-caution,
   popup_theme: _ha-popup,
   slide_theme: Hatch-header_slide,
   title_theme: Hatch-title_slide,
@@ -1551,7 +1677,14 @@
   _with-shadow(card, dx: 3pt, dy: 5pt, radius: 2pt, fill: _sc-ink.transparentize(70%), over: rods)
 }
 
+// 古い紙の切れ端に朱の落款（icon を渡すと落款の中身になる．既定は「注」）
+#let _sc-caution(content, icon: auto, width: auto, accent: _sc-vermilion, fill: auto, stroke: auto) = box(width: width,
+  fill: _or(fill, gradient.linear(_sc-edge, _sc-paper.lighten(15%), _sc-paper.lighten(15%), _sc-edge, angle: 0deg)),
+  stroke: _or(stroke, (y: .6pt + _sc-sepia.transparentize(40%))), inset: (x: 10pt, y: 5pt),
+  _ct(content, if icon == none { none } else { box(baseline: 25%, _seal(_or(icon, "注"), size: .75em, rot: -5deg)) }, ink: _sc-ink, gap: .45em))
+
 #let Scroll = (
+  caution_theme: _sc-caution,
   popup_theme: _sc-popup,
   slide_theme: Scroll-header_slide,
   title_theme: Scroll-title_slide,
@@ -1703,7 +1836,14 @@
   _with-shadow(card, dx: 3pt, dy: 5pt, radius: 10pt, fill: _cl-ink.transparentize(60%), over: bevel)
 }
 
+// 押し込んだくぼみの中に刻んだ文字と楔
+#let _cl-caution(content, icon: auto, width: auto, accent: _cl-dark, fill: auto, stroke: auto) = box(width: width,
+  fill: _or(fill, gradient.linear(_cl-base, _cl-light, angle: 90deg)),
+  stroke: _or(stroke, (top: 1.5pt + _cl-dark, left: 1.5pt + _cl-dark, bottom: 1.5pt + _cl-hi, right: 1.5pt + _cl-hi)), radius: 8pt, inset: (x: 10pt, y: 5pt),
+  _ct(_incise(content, d: .5pt), _ct-mark(icon, box(baseline: 30%, _wedge(size: .8))), ink: _cl-ink))
+
 #let Clay = (
+  caution_theme: _cl-caution,
   popup_theme: _cl-popup,
   slide_theme: Clay-header_slide,
   title_theme: Clay-title_slide,
@@ -1757,6 +1897,13 @@
     })
   let fringe = s => place(dx: 4pt, dy: s.height, _fringe(s.width - 8pt))
   _with-shadow(card, dx: 3pt, dy: 4pt, radius: 0pt, fill: _hi-deep.transparentize(75%), over: fringe)
+}
+
+// 緋色の小さな札に金の縁取り，下に房（Hiiro）
+#let _hi-caution(content, icon: auto, width: auto, accent: _hi-red, fill: auto, stroke: auto) = {
+  let b = box(width: width, fill: _or(fill, gradient.linear(_hi-red, _hi-deep, angle: 90deg)), stroke: _or(stroke, 1.2pt + _hi-gold), inset: (x: 10pt, y: 5pt),
+    _ct(content, _ct-mark(icon, text(fill: _hi-gold-l)[◆]), ink: white))
+  _with-shadow(b, fill: none, over: s => place(dx: 3pt, dy: s.height, _fringe(s.width - 6pt, h: 4pt, gap: 3pt)))
 }
 
 #let hiiro(logo: none) = {
@@ -1821,6 +1968,7 @@
   (
     slide_theme: header,
     popup_theme: _hi-popup,
+    caution_theme: _hi-caution,
     title_theme: title-slide,
     page_theme: (footer: none, body) => {
       set page(fill: _hi-paper, footer: text(10pt, fill: _hi-deep, footer))
@@ -2000,7 +2148,13 @@
   _with-shadow(card, dx: 3pt, dy: 4pt, radius: 0pt, fill: _mj-ink.transparentize(78%), over: deco)
 }
 
+#let _mj-caution(content, icon: auto, width: auto, accent: _mj-red, fill: auto, stroke: auto) = box(width: width,
+  fill: _or(fill, _mj-paper.lighten(35%)), stroke: _or(stroke, 1.2pt + _mj-ink), inset: 2pt,
+  box(stroke: .4pt + _mj-ink, inset: (x: 8pt, y: 4pt), width: if width == auto { auto } else { 100% },
+    _ct(content, _ct-mark(icon, text(fill: _mj-red)[◆]), ink: _mj-ink)))
+
 #let Meiji = (
+  caution_theme: _mj-caution,
   popup_theme: _mj-popup,
   slide_theme: Meiji-header_slide,
   title_theme: Meiji-title_slide,
@@ -2145,7 +2299,14 @@
   _with-shadow(card, dx: 3pt, dy: 4pt, radius: 11pt, fill: _sw-ink.transparentize(60%), over: deco)
 }
 
+// 小さなホーロー札
+#let _sw-caution(content, icon: auto, width: auto, accent: _sw-orange, fill: auto, stroke: auto) = box(width: width,
+  fill: _or(fill, _sw-navy), radius: 7pt, inset: 3pt,
+  box(stroke: _or(stroke, 1.2pt + _sw-cream), radius: 5pt, inset: (x: 9pt, y: 4pt), width: if width == auto { auto } else { 100% },
+    _ct(content, _ct-mark(icon, text(fill: _sw-mustard)[●]), ink: _sw-cream)))
+
 #let Showa = (
+  caution_theme: _sw-caution,
   popup_theme: _sw-popup,
   slide_theme: Showa-header_slide,
   title_theme: Showa-title_slide,
@@ -2290,7 +2451,24 @@
   _with-shadow(card, fill: none, under: glow, over: corners)
 }
 
+// 隅の注意書き：等幅の小さなログ行（[!] WARN）
+#let _cy-caution(content, icon: auto, width: auto, accent: _cy-mag, fill: auto, stroke: auto) = {
+  let tag = if icon == auto { text(font: _cy-mono, weight: 700, fill: _cy-mag)[\[!\] WARN] } else if icon == none { none } else { text(fill: _cy-mag, icon) }
+  box(width: width,
+    fill: if fill == auto { _cy-bg.transparentize(10%) } else { fill },
+    stroke: if stroke == auto { (left: 2.5pt + _cy-mag, rest: .6pt + _cy-cyan.transparentize(55%)) } else { stroke },
+    inset: (x: 8pt, y: 5pt), {
+      set align(left)
+      set text(size: .75em, fill: _cy-text)
+      if tag != none [#text(size: .9em, tag) #h(.4em)]
+      text(font: _cy-mono, size: .9em, fill: _cy-cyan)[>#h(.3em)]
+      content
+      text(font: _cy-mono, fill: _cy-cyan)[\_]
+    })
+}
+
 #let Cyber = (
+  caution_theme: _cy-caution,
   popup_theme: _cy-popup,
   slide_theme: Cyber-header_slide,
   title_theme: Cyber-title_slide,
@@ -2450,7 +2628,13 @@
     over: deco)
 }
 
+// 通信ランプ付きの小窓
+#let _sp-caution(content, icon: auto, width: auto, accent: _sp-blue, fill: auto, stroke: auto) = box(width: width,
+  fill: _or(fill, _sp-bg.lighten(6%).transparentize(10%)), stroke: _or(stroke, .8pt + _sp-blue.transparentize(30%)), radius: 8pt, inset: (x: 9pt, y: 5pt),
+  _ct(content, _ct-mark(icon, box(baseline: -.1em, circle(radius: .25em, fill: rgb("7dffb0"), stroke: 1.5pt + rgb("7dffb0").transparentize(70%)))), ink: _sp-text, gap: .45em))
+
 #let Space = (
+  caution_theme: _sp-caution,
   popup_theme: _sp-popup,
   slide_theme: Space-header_slide,
   title_theme: Space-title_slide,
@@ -2590,7 +2774,13 @@
   _with-shadow(card, dx: 3pt, dy: 4pt, radius: 0pt, fill: _os-ink.transparentize(78%), over: knot)
 }
 
+// 白い紙に紅白の水引の帯
+#let _os-caution(content, icon: auto, width: auto, accent: _os-red, fill: auto, stroke: auto) = box(width: width,
+  fill: _or(fill, white), stroke: _or(stroke, (left: 5pt + _os-red, rest: .6pt + _os-gold)), inset: (left: 9pt, right: 10pt, y: 5pt),
+  _ct(content, _ct-mark(icon, box(baseline: 25%, _ume(r: 2.6pt))), ink: _os-ink))
+
 #let Oshogatsu = (
+  caution_theme: _os-caution,
   popup_theme: _os-popup,
   slide_theme: Oshogatsu-header_slide,
   title_theme: Oshogatsu-title_slide,
@@ -2725,7 +2915,12 @@
   _with-shadow(card, dx: 3pt, dy: 5pt, radius: 4pt, fill: black.transparentize(60%), over: deco)
 }
 
+#let _ch-caution(content, icon: auto, width: auto, accent: _ch-pink, fill: auto, stroke: auto) = box(width: width,
+  fill: _or(fill, gradient.linear(_ch-dark.lighten(12%), _ch-dark, angle: 60deg)), stroke: _or(stroke, 1.2pt + _ch-pink), radius: 4pt, inset: (x: 9pt, y: 5pt),
+  _ct(content, _ct-mark(icon, box(baseline: 20%, _ch-piece(10pt, 8pt, color: _ch-milk))), ink: _ch-cream))
+
 #let Chocolate = (
+  caution_theme: _ch-caution,
   popup_theme: _ch-popup,
   slide_theme: Chocolate-header_slide,
   title_theme: Chocolate-title_slide,
@@ -2871,7 +3066,32 @@
   rotate(1.4deg, reflow: true, _with-shadow(card, dx: 1pt, dy: 5pt, radius: 0pt, fill: black.transparentize(80%), over: tape))
 }
 
+// 隅の注意書き：鉛筆の走り書きに，赤ペンの「※」と波線
+#let _nb-caution(content, icon: auto, width: auto, accent: _nb-margin, fill: auto, stroke: auto) = {
+  let pencil = rgb("4a4a4a")
+  let mark = if icon == auto { text(weight: 700, fill: _nb-margin)[※] } else if icon == none { none } else { text(fill: _nb-margin, icon) }
+  let body = box(width: width, inset: (x: 4pt, top: 2pt, bottom: 7pt), {
+    set align(left)
+    set text(size: .8em, fill: if fill == auto { pencil } else { fill })
+    if mark != none [#mark #h(.2em)]
+    content
+  })
+  layout(region => {
+    let s = measure(body, width: region.width)
+    box(width: s.width, height: s.height, {
+      place(body)
+      // 下の鉛筆の線と，赤ペンの波線
+      place(dx: 2pt, dy: s.height - 4pt, _chalk-line(width: s.width - 4pt, seed: 44, color: pencil, thickness: .8pt, amp: .5pt, step: 14pt))
+      let n = calc.max(2, int(s.width / 10pt))
+      let st = (paint: if stroke == auto { _nb-margin } else { stroke.paint }, thickness: 1pt, cap: "round")
+      place(dx: 2pt, dy: s.height - 1pt, curve(stroke: st, curve.move((0pt, 0pt)),
+        ..range(n).map(i => curve.quad(((i + .5) * (s.width - 4pt) / n, if calc.even(i) { -2pt } else { 2pt }), ((i + 1) * (s.width - 4pt) / n, 0pt)))))
+    })
+  })
+}
+
 #let Notebook = (
+  caution_theme: _nb-caution,
   popup_theme: _nb-popup,
   slide_theme: Notebook-header_slide,
   title_theme: Notebook-title_slide,
@@ -3016,7 +3236,12 @@
   _with-shadow(card, dx: 2pt, dy: 4pt, radius: 14pt, fill: _sk-rose.transparentize(85%), over: deco)
 }
 
+#let _sk-caution(content, icon: auto, width: auto, accent: _sk-rose, fill: auto, stroke: auto) = box(width: width,
+  fill: _or(fill, white.transparentize(10%)), stroke: _or(stroke, 1pt + _sk-pink), radius: 12pt, inset: (x: 10pt, y: 5pt),
+  _ct(content, _ct-mark(icon, box(baseline: 30%, _sakura(r: 2.8pt, color: _sk-pink-d))), ink: _sk-ink, gap: .2em))
+
 #let Sakura = (
+  caution_theme: _sk-caution,
   popup_theme: _sk-popup,
   slide_theme: Sakura-header_slide,
   title_theme: Sakura-title_slide,
@@ -3176,7 +3401,26 @@
   _with-shadow(card, dx: 2pt, dy: 3pt, radius: 0pt, fill: black.transparentize(82%), over: deco)
 }
 
+// 隅の注意書き：細い墨枠の短冊に，朱の小さな落款（icon を渡すと落款の中身になる．既定は「注」）
+#let _wa-caution(content, icon: auto, width: auto, accent: _wa-red, fill: auto, stroke: auto) = {
+  let seal-body = if icon == auto { "注" } else { icon }
+  box(width: width,
+    fill: if fill == auto { _wa-paper.lighten(55%) } else { fill },
+    stroke: if stroke == auto { (y: .8pt + _wa-ink, x: .4pt + _wa-ink.transparentize(40%)) } else { stroke },
+    inset: (left: if icon == none { 10pt } else { 6pt }, right: 12pt, y: 6pt), {
+      set align(left)
+      set text(size: .8em, fill: _wa-ink)
+      if icon != none {
+        box(baseline: 20%, rotate(-6deg, reflow: true, box(fill: _wa-red.transparentize(5%), radius: 1.5pt, inset: 2.5pt,
+          box(stroke: .5pt + _wa-paper, inset: (x: 2pt, y: 1pt), text(size: .85em, weight: 700, fill: _wa-paper, seal-body)))))
+        h(.5em)
+      }
+      content
+    })
+}
+
 #let Washi = (
+  caution_theme: _wa-caution,
   popup_theme: _wa-popup,
   slide_theme: Washi-header_slide,
   title_theme: Washi-title_slide,
@@ -3254,7 +3498,12 @@
   _with-shadow(card, dx: 2pt, dy: 4pt, radius: 3pt, fill: _tc-ink.transparentize(85%))
 }
 
+#let _tc-caution(content, icon: auto, width: auto, accent: _tc-terra, fill: auto, stroke: auto) = box(width: width,
+  fill: _or(fill, _tc-sand), stroke: _or(stroke, none), radius: 20pt, inset: (x: 11pt, y: 5pt),
+  _ct(content, _ct-mark(icon, text(font: _tc-serif, weight: 700, fill: _tc-terra)[Note]), ink: _tc-ink, gap: .5em))
+
 #let Terracotta = (
+  caution_theme: _tc-caution,
   popup_theme: _tc-popup,
   slide_theme: Terracotta-header_slide,
   title_theme: Terracotta-title_slide,
@@ -3426,7 +3675,13 @@
   rotate(-1deg, reflow: true, _with-shadow(card, dx: 0pt, dy: 0pt, radius: 0pt, fill: none, under: board, over: tape))
 }
 
+// 小さな手書きのプラカード
+#let _pr-caution(content, icon: auto, width: auto, accent: _pr-card-d, fill: auto, stroke: auto) = box(rotate(1.5deg, reflow: true, box(width: width,
+  fill: _or(fill, gradient.linear(_pr-card.lighten(8%), _pr-card, angle: 80deg)), stroke: _or(stroke, 1pt + _pr-card-d), radius: 2pt, inset: (x: 9pt, y: 5pt),
+  _ct(text(weight: 700, content), _ct-mark(icon, text(weight: 900)[!]), ink: _pr-ink))))
+
 #let Protest = (
+  caution_theme: _pr-caution,
   popup_theme: _pr-popup,
   slide_theme: Protest-header_slide,
   title_theme: Protest-title_slide,

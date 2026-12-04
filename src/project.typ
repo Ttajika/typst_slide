@@ -150,6 +150,7 @@
   let btn = theme.at("button_theme", default: _default-button)
   _button-style.update(_ => body => btn(body, color, tcolor))   // 関数を値として保存する
   _popup-style.update(_ => theme.at("popup_theme", default: none))
+  _caution-style.update(_ => theme.at("caution_theme", default: none))
 
   // ---- 箇条書き ----
   // 箇条書きの記号は普通の文字（Font Awesome が無くても崩れない）．

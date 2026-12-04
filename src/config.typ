@@ -26,3 +26,6 @@
 
 // テーマの板（popup）の描き方．none なら既定の板
 #let _popup-style = state("zemi-popup-style", none)
+
+// テーマの隅の注意書き（caution-box）の描き方．none なら既定の箱
+#let _caution-style = state("zemi-caution-style", none)
