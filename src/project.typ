@@ -95,6 +95,7 @@
       pagebreak()
     }
     slide-counter.step()
+    _heading-info.update((level: it.level, accent: accent))
     context {
       // 番号：本編は「今/本編の総数」，付録は「A1/A3」のように
       let now = slide-counter.get().first()
@@ -106,7 +107,14 @@
         header-number and it.numbering != none and it.level < header-numbering_inf and it.body != []
       )
       (theme.at("slide_theme"))(
-        if numbered [#counter(heading).display(it.numbering) #it.body] else { it.body },
+        if not numbered { it.body } else if it.level == 1 [#counter(heading).display(it.numbering) #it.body] else {
+          // レベル 2 以降は番号を小さく薄くして，見出しの本文を主役にする
+          let num = counter(heading).display(it.numbering)
+          [#context {
+            let f = text.fill
+            text(size: .8em, fill: if type(f) == std.color { f.transparentize(40%) } else { f }, num)
+          } #it.body]
+        },
         now: now,
         end: end,
         color: color,

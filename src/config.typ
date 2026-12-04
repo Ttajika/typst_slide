@@ -20,3 +20,6 @@
 
 // mode: "t" で薄く表示するときの透明度
 #let fade-amount = 75%
+
+// 今描いているスライド見出しのレベルと強調色（ヘッダーでレベル別に描き分けるのに使う）
+#let _heading-info = state("zemi-heading-info", (level: 1, accent: default-color))

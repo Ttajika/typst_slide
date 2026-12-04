@@ -12,3 +12,4 @@
 #import "src/theorem.typ": theorem, theorem-base, prop, lemma, cor, claim, definition, assumption, proof, bbox, tbox
 #import "src/navigation.typ": slide-outline, heading-outline, showslidenumber, button, return-button, appendix
 #import "src/layout.typ": cols
+#import "src/caution.typ": caution-box

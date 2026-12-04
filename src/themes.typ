@@ -17,7 +17,7 @@
 //  新しいテーマを作るときは，下の _header / _title-slide を組み合わせると簡単です．
 
 #import "navigation.typ": heading-outline, _sections, _appendix-loc
-#import "config.typ": fa-icon, cjk-fallback
+#import "config.typ": fa-icon, cjk-fallback, _heading-info
 
 #let _bleed = 20pt   // 左マージン分．線を画面の端まで伸ばすのに使う
 
@@ -25,6 +25,22 @@
 
 // ヘッダー：上にアウトライン，その下にタイトルと番号，最後に横線
 //   title-fmt: タイトルの描き方, number-fmt: 番号の描き方, rule: 線の stroke
+
+// レベル 1 の見出し（節の始まり）のタイトルの左に付ける印
+//   mark: auto  → 強調色の丸
+//         color → その色の丸
+//         (accent) => content → 好きな印
+//         none  → 付けない
+#let _level-mark(mark) = context {
+  let info = _heading-info.get()
+  if mark == none or info.level != 1 { return }
+  if type(mark) == function { mark(info.accent) } else {
+    let c = if type(mark) == color { mark } else { info.accent }
+    box(baseline: -.14em, circle(radius: .22em, fill: c))
+    h(.35em)
+  }
+}
+
 #let _header(
   title,
   now: 0,
@@ -38,13 +54,15 @@
   badge: none,   // 線の右端に重ねて描くもの (now, end) => content
   rule2: none,   // 2 本目の細い線（二重線にしたいとき）
   top: 8pt,      // ヘッダー上端の余白
+  mark: auto,    // レベル 1 の見出しに付ける印（_level-mark を参照）
+  mark-inside: false,  // true: 印を title-fmt の内側に入れる（タイトルを帯で囲むテーマ用）
 ) = {
   set text(size: 23pt, weight: 700)
   set par(first-line-indent: 0em)
   block(width: 100%, inset: (top: top), spacing: 0pt, {
     if outline { block(height: 16pt, spacing: 4pt, heading-outline(color: outline-color, current-headings: current-headings)) } else { v(20pt) }
     block(spacing: 8pt, inset: (left: 0pt), {
-      if title in (none, []) { hide[あ] } else { title-fmt(title) }
+      if title in (none, []) { hide[あ] } else if mark-inside { title-fmt[#_level-mark(mark)#title] } else { _level-mark(mark); title-fmt(title) }
       h(1fr)
       number-fmt(now, end)
     })
@@ -424,6 +442,8 @@
   outline: outline,
   outline-color: gradient.linear(yellow, red, angle: 0deg),
   current-headings: current-headings,
+  mark: white,
+  mark-inside: true,
   title-fmt: t => box(
     fill: gradient.linear(red, red.darken(10%), angle: 90deg),
     outset: (bottom: 10pt, left: 20pt, top: 5pt, right: 10pt),
@@ -690,6 +710,8 @@
   outline: outline,
   outline-color: _is-navy,
   current-headings: current-headings,
+  mark: white,
+  mark-inside: true,
   title-fmt: t => box(
     fill: _is-coral,
     inset: (x: 14pt, y: 6pt),
@@ -1501,7 +1523,7 @@
         if outline { block(height: 14pt, spacing: 4pt, heading-outline(color: _hi-gold-l, current-headings: current-headings)) } else { v(6pt) }
         block(spacing: 0pt, {
           if logo != none { _hi-logo(logo); h(.5em) }
-          if title in (none, []) { hide[あ] } else { text(size: 1.1em, fill: white, title) }
+          if title in (none, []) { hide[あ] } else { _level-mark(_hi-gold-l); text(size: 1.1em, fill: white, title) }
           h(1fr)
           text(size: .65em, fill: _hi-gold-l)[#now / #end]
         })
@@ -1602,6 +1624,11 @@
   current-headings: current-headings,
   top: 16pt,
   // 題名の左に朱の縦線
+  // 節の始まりの印：朱の菱形
+  mark: _ => {
+    box(baseline: -.1em, rotate(45deg, origin: center + horizon, rect(width: .34em, height: .34em, fill: _mj-red)))
+    h(.4em)
+  },
   title-fmt: t => box(stack(dir: ltr, spacing: 8pt, box(width: 4pt, height: .95em, fill: _mj-red, baseline: 10%), text(size: 1.1em, fill: _mj-ink, t))),
   number-fmt: (now, end) => text(size: .6em, fill: _mj-sub)[第#_kanji(now)頁 #text(size: .8em)[／全#_kanji(end)頁]],
   rule: () => layout(s => place(dx: _mj-frame + 10pt, _double-rule(s.width + _bleed + 15pt - 2 * _mj-frame - 20pt))),
@@ -1882,6 +1909,7 @@
   outline: outline,
   outline-color: _cy-cyan,
   current-headings: current-headings,
+  mark: _ => { text(font: _cy-mono, weight: 700, fill: _cy-mag, "#"); h(.3em) },
   title-fmt: t => _cy-frame(text(size: 1.05em, fill: _cy-text, t)),
   number-fmt: (now, end) => text(font: _cy-mono, size: .6em, fill: _cy-cyan)[#_pad2(now)#text(fill: _cy-mag)[/]#_pad2(end)],
   // ネオンの線：シアンの光の帯に，左端だけマゼンタ
@@ -1991,6 +2019,19 @@
   outline: outline,
   outline-color: _sp-blue,
   current-headings: current-headings,
+  // 節の始まりの印：金色の星
+  mark: _ => {
+    let (R, r) = (.3em, .13em)
+    box(baseline: -.06em, width: 2 * R, height: 2 * R, polygon(
+      fill: rgb("f3c77a"),
+      ..range(10).map(k => {
+        let a = -90deg + k * 36deg
+        let d = if calc.even(k) { R } else { r }
+        (R + d * calc.cos(a), R + d * calc.sin(a))
+      }),
+    ))
+    h(.3em)
+  },
   title-fmt: t => text(size: 1.15em, fill: _sp-text, t),
   number-fmt: (now, end) => box(width: 48pt),
   // 軌道のような弧と，その上を回る小さな月
@@ -2335,6 +2376,16 @@
   outline: outline,
   outline-color: _nb-blue,
   current-headings: current-headings,
+  // 節の始まりの印：赤ペンのチェック
+  mark: _ => {
+    box(baseline: -.05em, width: .55em, height: .55em, curve(
+      stroke: (paint: _nb-margin, thickness: .09em, cap: "round", join: "round"),
+      curve.move((.02em, .3em)),
+      curve.quad((.12em, .38em), (.2em, .52em)),
+      curve.quad((.33em, .2em), (.55em, .02em)),
+    ))
+    h(.3em)
+  },
   title-fmt: t => text(size: 1.15em, fill: _nb-ink, t),
   // ノートの「No.」欄
   number-fmt: (now, end) => text(size: .6em, fill: _nb-ink)[No. #box(width: 2.6em, stroke: (bottom: .8pt + _nb-ink), inset: (bottom: 2pt), align(center)[#now])#h(.3em)#text(size: .8em, fill: _nb-ink.lighten(40%))[\/ #end]],
@@ -2461,6 +2512,8 @@
   outline: outline,
   outline-color: _sk-rose,
   current-headings: current-headings,
+  // 節の始まりの印：小さな桜
+  mark: _ => { box(baseline: -1.5pt, _sakura(r: 4.2pt, color: _sk-pink-d, center: _sk-pink.lighten(60%))); h(.2em) },
   title-fmt: t => text(size: 1.15em, fill: _sk-ink, t),
   number-fmt: (now, end) => box(width: 46pt),
   rule: () => layout(s => place(dy: -8pt, _sk-branch-rule(s.width + 2 * _bleed))),
@@ -2573,6 +2626,12 @@
   outline: outline,
   outline-color: _wa-ink.lighten(30%),
   current-headings: current-headings,
+  // 節の始まりの印：朱印風の角印
+  mark: _ => {
+    box(baseline: -.04em, rect(width: .6em, height: .6em, radius: .05em, fill: _wa-red, inset: 0pt,
+      align(center + horizon, rect(width: .44em, height: .44em, stroke: .03em + _wa-paper.transparentize(20%)))))
+    h(.3em)
+  },
   title-fmt: t => text(size: 1.15em, fill: _wa-ink, t),
   number-fmt: (now, end) => box(baseline: 60%, _wa-vertical(now)),
   rule: () => layout(s => place(dx: 10pt, dy: -2pt, _brush(s.width + 2 * _bleed - 20pt, t: 5pt, seed: 37, color: _wa-ink))),
