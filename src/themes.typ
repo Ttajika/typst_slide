@@ -18,6 +18,7 @@
 
 #import "navigation.typ": heading-outline, _sections, _appendix-loc
 #import "config.typ": fa-icon, cjk-fallback, _heading-info
+#import "dynamic.typ": slide-counter
 #import "popup.typ": _with-shadow
 
 #let _bleed = 20pt   // 左マージン分．線を画面の端まで伸ばすのに使う
@@ -3269,4 +3270,172 @@
     baseline: .3em,
     text(size: .8em, weight: 700, fill: white, body),
   ),
+)
+
+// ---- Protest（抗議：プラカード，投票用紙，広がる群衆） ------------------
+//   配色は段ボール・黒のマーカー・白い紙だけにして，特定の政党や運動を連想させないようにする
+
+#let _pr-paper = rgb("f6f3ec")
+#let _pr-card = rgb("c9a878")
+#let _pr-card-d = rgb("8a6a3d")
+#let _pr-ink = rgb("1d1d1d")
+
+// プラカード（段ボールの板に黒の太字．少し傾けて，下に棒）
+#let _placard(body, rot: -1.5deg, stick: true, inset: (x: 12pt, y: 5pt)) = box(rotate(rot, reflow: true, box({
+  let card = box(
+    fill: gradient.linear(_pr-card.lighten(8%), _pr-card, _pr-card.darken(6%), angle: 80deg),
+    stroke: 1.2pt + _pr-card-d,
+    radius: 2pt,
+    inset: inset,
+    text(fill: _pr-ink, weight: 700, body),
+  )
+  card
+  if stick { place(bottom + center, dy: 9pt, rect(width: 4pt, height: 9pt, fill: rgb("9c7a4c"))) }
+})))
+
+// 投票用紙（チェック欄に印）
+#let _ballot(now, end) = box(
+  fill: white,
+  stroke: 1pt + _pr-ink,
+  inset: (x: 7pt, y: 4pt),
+  {
+    box(width: 9pt, height: 9pt, stroke: 1pt + _pr-ink, baseline: 10%, place(curve(
+      stroke: (paint: _pr-ink, thickness: 1.4pt, cap: "round", join: "round"),
+      curve.move((1.5pt, 4.5pt)),
+      curve.line((4pt, 7.5pt)),
+      curve.line((10pt, -1pt)),
+    )))
+    h(5pt)
+    text(size: .55em, weight: 700, fill: _pr-ink)[#now / #end]
+  },
+)
+
+// 人の姿（高さ h．sign: true ならプラカードを掲げる）
+#let _person(h, skin, cloth, sign: false) = box(width: h * .5, height: h, {
+  let w = h * .5
+  if sign {
+    place(dx: w * .78, dy: -h * .32, line(end: (0pt, h * .62), stroke: 1pt + rgb("9c7a4c")))
+    place(dx: w * .78 - h * .2, dy: -h * .5, rect(width: h * .4, height: h * .22, fill: _pr-card, stroke: .6pt + _pr-card-d))
+  }
+  place(dx: w / 2 - h * .15, dy: 0pt, circle(radius: h * .15, fill: skin))
+  place(dx: w / 2 - h * .21, dy: h * .32, rect(width: h * .42, height: h * .68, radius: (top: h * .18), fill: cloth))
+})
+
+#let _pr-skins = (rgb("f1d3b3"), rgb("d9a77c"), rgb("a8714a"), rgb("6b4423"), rgb("e6be96"))
+#let _pr-cloth = (rgb("5b6b7a"), rgb("7a5c4a"), rgb("4f6b5a"), rgb("8a7a6a"), rgb("3f4a5a"), rgb("9a8f80"), rgb("6a5f7a"))
+
+// 群衆：n 人を左から並べる（前後 2 列，後ろの列は小さく淡く）
+#let _crowd(n, width, h: 24pt, seed: 7) = {
+  let r = _rand(4 * n + 4, seed: seed)
+  let step = width / calc.max(1, calc.ceil(n / 2) + 1)
+  // 後ろの列を先に描く
+  for back in (true, false) {
+    for i in range(n) {
+      if calc.even(i) != back { continue }
+      let k = int(i / 2)
+      let s = if back { .82 } else { 1.0 } * (.9 + r.at(4 * i) * .2)
+      let x = k * step + (if back { step / 2 } else { 0pt }) + (r.at(4 * i + 1) - .5) * step * .3
+      let y = if back { -5pt } else { 0pt }
+      let person = _person(h * s, _pr-skins.at(int(r.at(4 * i + 2) * 5)), _pr-cloth.at(int(r.at(4 * i + 3) * 7)), sign: calc.rem(i, 3) == 0)
+      place(dx: x, dy: y + h - h * s, if back { box(person) } else { person })
+    }
+  }
+}
+
+#let Protest-header_slide(title, now: 0, end: 0, color: _pr-card-d, tcolor: white, current-headings: 0, outline: false) = _header(
+  title,
+  now: now,
+  end: end,
+  outline: outline,
+  outline-color: _pr-ink.lighten(25%),
+  current-headings: current-headings,
+  title-fmt: t => if t in (none, []) { hide[あ] } else { _placard(text(size: 1.05em, t), stick: false) },
+  number-fmt: _ballot,
+  rule: () => layout(s => place(_chalk-line(width: s.width + 2 * _bleed, seed: 91, color: _pr-ink, thickness: 3pt, amp: .8pt, step: 30pt))),
+)
+
+#let Protest-title_slide(color: _pr-card-d, tcolor: white, ..args) = _title-slide(
+  .._title-args(args),
+  title-fmt: t => stack(
+    spacing: 14pt,
+    _placard(t, rot: -2deg, inset: (x: 26pt, y: 12pt)),
+    v(4pt),
+  ),
+  top: 0em,
+)
+
+// 区切りスライド：うっすらと需要曲線（独占モデル）を背景に，プラカードの題名と節の一覧
+#let _pr-section(it, color) = context {
+  let cur = counter(heading).get().first()
+  let a = _appendix-loc()
+  let part = if a != none and slide-counter.get().first() >= slide-counter.at(a).first() { "appendix" } else { "main" }
+  let hs = _sections(part: part)
+  block(width: 100%, height: 100%, {
+    // 需要曲線と限界収入（右下がり），価格と数量の軸
+    let g = _pr-ink.transparentize(90%)
+    place(dx: 8%, dy: 8%, line(end: (0pt, 75%), stroke: 1.2pt + g))
+    place(dx: 8%, dy: 83%, line(length: 80%, stroke: 1.2pt + g))
+    place(dx: 8%, dy: 10%, line(start: (0pt, 0pt), end: (70%, 70%), stroke: (paint: _pr-card-d.transparentize(80%), thickness: 2pt)))
+    place(dx: 8%, dy: 10%, line(start: (0pt, 0pt), end: (35%, 70%), stroke: (paint: _pr-card-d.transparentize(80%), thickness: 1.5pt, dash: "dashed")))
+    align(center + horizon, {
+      set par(first-line-indent: 0em, leading: .4em)
+      _placard(text(1.4em)[#if it.numbering != none { counter(heading).display(it.numbering) } #it.body], rot: -2deg, inset: (x: 22pt, y: 10pt))
+      v(1.2em)
+      set text(.6em)
+      grid(
+        columns: if hs.len() > 6 { 2 } else { 1 },
+        column-gutter: 3em,
+        row-gutter: .55em,
+        align: left,
+        ..hs.enumerate().map(((i, h)) => if i + 1 == cur { text(weight: 700, fill: _pr-ink, h.body) } else { text(fill: _pr-ink.transparentize(55%), h.body) }),
+      )
+    })
+  })
+}
+
+// 進捗：下端の群衆が一人ずつ増えていき，最後のスライドで画面いっぱいになる
+#let _pr-progress(r, accent) = layout(size => {
+  let N = 64
+  let n = int(calc.round(N * r))
+  let width = size.width - 40pt
+  place(dx: 20pt, dy: size.height - 31pt, box(width: width, height: 29pt, _crowd(n, width * n / N + 1pt, h: 28pt, seed: 7)))
+})
+
+#let Protest-page-setter(footer: none, body) = {
+  set page(fill: _pr-paper, footer: text(10pt, fill: _pr-ink.lighten(30%), footer))
+  set text(fill: _pr-ink)
+  body
+}
+
+
+// 板：段ボールに白いビラをテープで留めたもの．見出しは黒マーカー
+#let _pr-popup(body, title: none, icon: none, width: auto, accent: _pr-card-d, fill: auto, stroke: auto) = {
+  let card = block(width: width, spacing: 0pt, inset: (x: 18pt, top: 18pt, bottom: 14pt),
+    fill: if fill == auto { white } else { fill },
+    stroke: if stroke == auto { .6pt + _pr-ink.transparentize(80%) } else { stroke },
+    _pp-text(body, title, icon, ink: _pr-ink,
+      head-fmt: t => box(stroke: (bottom: 3pt + _pr-ink), outset: (bottom: 2pt), text(size: 1.1em, weight: 700, fill: _pr-ink, t))))
+  // 下に敷く段ボール（少しはみ出す）と，上の 2 か所のテープ
+  let board = s => place(dx: -7pt, dy: -7pt, rotate(1.2deg, rect(width: s.width + 14pt, height: s.height + 14pt, radius: 2pt,
+    fill: gradient.linear(_pr-card.lighten(8%), _pr-card, _pr-card.darken(6%), angle: 80deg), stroke: 1.2pt + _pr-card-d)))
+  let tape = s => {
+    for (x, a) in ((-6pt, -35deg), (s.width - 30pt, 35deg)) {
+      place(dx: x, dy: -4pt, rotate(a, rect(width: 36pt, height: 12pt, fill: rgb("e8e2d0").transparentize(20%), stroke: .4pt + black.transparentize(85%))))
+    }
+  }
+  rotate(-1deg, reflow: true, _with-shadow(card, dx: 0pt, dy: 0pt, radius: 0pt, fill: none, under: board, over: tape))
+}
+
+#let Protest = (
+  popup_theme: _pr-popup,
+  slide_theme: Protest-header_slide,
+  title_theme: Protest-title_slide,
+  page_theme: Protest-page-setter,
+  default-color: _pr-card-d,
+  emph-color: white,
+  box-fill: white,
+  accent-color: _pr-card-d,
+  section_theme: _pr-section,
+  progress_theme: _pr-progress,
+  button_theme: (body, color, tcolor) => _placard(text(size: .8em, body), rot: 0deg, stick: false, inset: (x: .6em, y: .3em)),
 )

@@ -242,6 +242,8 @@ VS Code の Tinymist を使う場合は，設定の `tinymist.fontPaths` に `fo
 - `== 見出し`：新しいスライド．節一覧と目次には載りません．
 - `==`（題名なし）：題名のないスライド．
 
+見出しのレベルは見た目でも区別されます．`=`（節の始まり）のスライドでは，題名の左にテーマの強調色の印（多くのテーマでは ●，Cyber では `#`，Sakura では桜など）が付きます．`==` のスライドには印が付かず，節番号を出しているとき（`header-number: true`）は「1.1.」の部分が小さく薄くなります．
+
 `#slide` を使うと，題名・ラベル・レベルを指定してスライドを作れます．動的スライド（@sec-dynamic）は `#slide` の中で使います．
 
 ```typ
@@ -416,6 +418,72 @@ CeTZ のキャンバスの中では `conly` を使います．キャンバス全
 #return-button(<main-result>)       // 「戻る」ボタン
 ```
 
+== 重ねて出す板（`popup`）
+<sec-popup>
+
+`#popup` は，本文の上に板を重ねて，補足や追加の情報を出す機能です．本文の配置は動かしません．表示するサブスライドは `only` / `onlya` と同じ番号で指定します（@sec-dynamic）．
+
+```typ
+#slide(title: [推定結果])[
+  - 係数はすべて有意
+  - 頑健性チェックも同様
+  #popup(on: 1, title: [補足：識別の仮定])[       // 2 枚目だけ
+    操作変数は誤差項と無相関であると仮定する．
+  ]
+  #popup(from: 2, pos: bottom + right, width: 40%, dim: true)[  // 3 枚目以降
+    データ：2010–2020 年の 47 都道府県パネル
+  ]
+]
+```
+
+#table(
+  columns: (auto, auto, 1fr),
+  [引数], [既定値], [内容],
+  [`on`], [`none`], [表示するサブスライド（整数か配列）．`only` と同じ],
+  [`from`], [`none`], [この番号以降に表示．`onlya` と同じ．`on` も `from` も無ければ常に表示],
+  [`title`], [`none`], [見出し],
+  [`icon`], [`none`], [見出しの前のアイコン（`fa-icon("lightbulb")` など）],
+  [`pos`, `dx`, `dy`], [`center + horizon`], [置く場所．`place` と同じ指定],
+  [`width`], [`70%`], [幅],
+  [`dim`], [`false`], [`true`（または `30%` などの割合）で後ろの本文を暗くする],
+  [`fill`, `stroke`, `accent`], [`auto`], [色を個別に変えたいとき],
+  [`style`], [`auto`], [板の描き方を個別に差し替える関数（@sec-theme-make の `popup_theme` と同じ形）],
+  [`handout`], [`false`], [`true` にするとハンドアウトでも描く],
+)
+
+`#only(1, popup[...])` のように，今までの書き方と組み合わせても使えます．ハンドアウト（`handout: true`）では本文を隠さないよう，既定では板を描きません．
+
+板のデザインはテーマごとに違います（黒板に磁石で留めた紙，付箋，ネオンのウィンドウ，巻物，ホーロー看板など）．
+
+#note[*テーマごとの板．* 各テーマの見本の最後のスライドです．右下の小さな箱は次の `caution-box` です．]
+
+#{
+  let names = ("default-theme", "BlackBoard", "Simple", "Tropical", "StateTV", "Psychedelic", "Island", "Snowfall", "Frost", "Holiday", "Hatch", "Scroll", "Clay", "Hiiro", "Meiji", "Showa", "Cyber", "Space", "Oshogatsu", "Chocolate", "Notebook", "Sakura", "Washi", "Terracotta", "Protest")
+  grid(
+    columns: (1fr,) * 3,
+    gutter: 6pt,
+    ..names.map(n => stack(spacing: 2pt, shot(n, 8), align(center, text(8pt, fill: gray.darken(30%), n)))),
+  )
+}
+
+== 隅の注意書き（`caution-box`）
+
+スライドの隅に小さな注意書きを置きます．「前回からの変更点」などに便利です．色はテーマの背景から自動で決まります．
+
+```typ
+#caution-box[前回からの変更点：推定方法を修正]
+#caution-box(pos: top + right, dy: 40pt, icon: fa-icon("circle-info"))[...]
+```
+
+#table(
+  columns: (auto, auto, 1fr),
+  [引数], [既定値], [内容],
+  [`pos`, `dx`, `dy`], [`bottom + right`, `-12pt`, `12pt`], [置く場所．フッターと重なるときは `dy` を負にする],
+  [`width`], [`auto`], [幅],
+  [`icon`], [`fa-icon("clock-rotate-left")`], [左上に張り出すアイコン．`none` で消す],
+  [`fill`, `stroke`], [`auto`], [色を個別に変えたいとき],
+)
+
 == 段組み
 
 ```typ
@@ -444,6 +512,7 @@ CeTZ のキャンバスの中では `conly` を使います．キャンバス全
   [`progress_theme`（省略可）], [進捗表示を描く関数 `(ratio, accent) => content`．座標はページ全体],
   [`section_theme`（省略可）], [区切りスライドを描く関数 `(it, color) => content`],
   [`button_theme`（省略可）], [ボタンを描く関数 `(body, color, tcolor) => content`],
+  [`popup_theme`（省略可）], [`popup` の板を描く関数 `(body, title:, icon:, width:, accent:, fill:, stroke:) => content`（@sec-popup-theme）],
 )
 
 == 例：紺と橙のテーマ
@@ -487,4 +556,28 @@ CeTZ のキャンバスの中では `conly` を使います．キャンバス全
   [`rule2`], [2 本目の細い線（二重線にしたいとき）],
   [`badge`], [線の右端に重ねて描くもの `(now, end) => content`],
   [`top`], [ヘッダー上端の余白],
+  [`mark`], [`=` の見出しの左に付ける印．`auto`（強調色の ●），色（その色の ●），関数 `accent => content`，`none`（付けない）],
+  [`mark-inside`], [`true` にすると印を `title-fmt` の内側に入れる（題名を帯で囲むテーマ用）],
 )
+
+== 板のデザイン（`popup_theme`）
+<sec-popup-theme>
+
+`popup_theme` は板全体（影や飾りを含む）を返す関数です．`width` は実寸（または `auto`），`fill` / `stroke` は利用者が指定した値（なければ `auto`）です．`src/popup.typ` の `_with-shadow`（板を測って影を敷き，上下に飾りを重ねる）と，`src/themes.typ` の `_pp-text`（見出しと本文を組む）を使うと短く書けます．
+
+```typ
+#import "src/popup.typ": _with-shadow
+#import "src/themes.typ": _pp-text
+
+#let my-popup(body, title: none, icon: none, width: auto,
+              accent: navy, fill: auto, stroke: auto) = {
+  let card = block(width: width, inset: 12pt, spacing: 0pt,
+    fill: if fill == auto { white } else { fill },
+    stroke: if stroke == auto { (top: 3pt + orange, rest: .8pt + navy) } else { stroke },
+    _pp-text(body, title, icon, ink: black, head: navy))
+  _with-shadow(card, dx: 3pt, dy: 3pt, radius: 0pt,
+    over: s => place(dx: s.width - 10pt, dy: -5pt, circle(radius: 5pt, fill: orange)))
+}
+
+#let MyTheme = (..., popup_theme: my-popup)
+```
