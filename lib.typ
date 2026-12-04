@@ -13,3 +13,4 @@
 #import "src/navigation.typ": slide-outline, heading-outline, showslidenumber, button, return-button, appendix
 #import "src/layout.typ": cols
 #import "src/caution.typ": caution-box
+#import "src/popup.typ": popup
