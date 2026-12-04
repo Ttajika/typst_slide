@@ -18,6 +18,7 @@
 
 #import "navigation.typ": heading-outline, _sections, _appendix-loc
 #import "config.typ": fa-icon, cjk-fallback, _heading-info
+#import "popup.typ": _with-shadow
 
 #let _bleed = 20pt   // 左マージン分．線を画面の端まで伸ばすのに使う
 
@@ -364,7 +365,36 @@
   body
 }
 
+// 板：黒板にマグネットで留めた紙
+#let _bb-popup(body, title: none, icon: none, width: auto, accent: _bb-yellow, fill: auto, stroke: auto) = {
+  let paper = if fill == auto { rgb("fbf8ee") } else { fill }
+  let ink = rgb("2f2a24")
+  let card = block(
+    width: width, fill: paper, stroke: if stroke == auto { none } else { stroke },
+    radius: 1.5pt, spacing: 0pt, inset: (x: 16pt, top: 18pt, bottom: 13pt),
+    {
+      set align(left)
+      set par(first-line-indent: 0em)
+      set text(fill: ink)
+      show strong: set text(fill: _bb-board)
+      show emph: set text(fill: rgb("b0503a"))
+      if title != none or icon != none {
+        block(spacing: .55em, text(weight: 700, fill: _bb-board)[#if icon != none [#icon #h(.3em)]#title])
+        block(spacing: .6em, line(length: 100%, stroke: (paint: _bb-board.transparentize(60%), thickness: .8pt, dash: (4pt, 2pt))))
+      }
+      body
+    },
+  )
+  // 上端中央の丸いマグネット
+  let magnet = s => place(dx: s.width / 2 - 8pt, dy: -7pt, {
+    place(dx: 1.5pt, dy: 2.5pt, circle(radius: 8pt, fill: black.transparentize(65%)))
+    circle(radius: 8pt, fill: gradient.radial(rgb("ff8a7a"), rgb("d63c2f"), rgb("9e2219"), center: (35%, 30%)))
+  })
+  rotate(-1.2deg, reflow: true, _with-shadow(card, dx: 2pt, dy: 5pt, radius: 1.5pt, fill: black.transparentize(50%), over: magnet))
+}
+
 #let BlackBoard = (
+  popup_theme: _bb-popup,
   slide_theme: BB-header_slide,
   title_theme: BB-title_slide,
   page_theme: BB-page-setter,
@@ -1963,7 +1993,47 @@
   body
 }
 
+// 板：角だけ光る枠のウィンドウと，等幅の見出し
+#let _cy-popup(body, title: none, icon: none, width: auto, accent: _cy-cyan, fill: auto, stroke: auto) = {
+  let card = block(
+    width: width,
+    fill: if fill == auto { _cy-bg.transparentize(4%) } else { fill },
+    stroke: if stroke == auto { .8pt + _cy-cyan.transparentize(55%) } else { stroke },
+    spacing: 0pt, inset: (x: 16pt, y: 13pt),
+    {
+      set align(left)
+      set par(first-line-indent: 0em)
+      set text(fill: _cy-text)
+      block(spacing: .6em, {
+        text(font: _cy-mono, size: .7em, weight: 700, fill: _cy-mag)[>>#h(.4em)]
+        if title != none or icon != none {
+          text(weight: 700, fill: _cy-mag)[#if icon != none [#icon #h(.3em)]#title]
+        } else { text(font: _cy-mono, size: .7em, weight: 700, fill: _cy-mag)[NOTE] }
+      })
+      body
+    },
+  )
+  // 外側の淡い光
+  let glow = s => {
+    place(dx: -5pt, dy: -5pt, rect(width: s.width + 10pt, height: s.height + 10pt, radius: 3pt, fill: _cy-cyan.transparentize(90%)))
+    place(dx: -2pt, dy: -2pt, rect(width: s.width + 4pt, height: s.height + 4pt, radius: 2pt, fill: _cy-cyan.transparentize(84%)))
+  }
+  // 四隅の L 字
+  let corners = s => {
+    let L = 10pt
+    let st = (paint: _cy-cyan, thickness: 2pt, cap: "square")
+    for (x, y, sx, sy) in ((0pt, 0pt, 1, 1), (s.width, 0pt, -1, 1), (0pt, s.height, 1, -1), (s.width, s.height, -1, -1)) {
+      place(line(start: (x, y), end: (x + sx * L, y), stroke: st))
+      place(line(start: (x, y), end: (x, y + sy * L), stroke: st))
+    }
+    // 右下に小さな状態表示
+    place(dx: s.width - 46pt, dy: s.height - 9pt, text(font: _cy-mono, size: 6pt, fill: _cy-cyan.transparentize(30%))[SYS.INFO])
+  }
+  _with-shadow(card, fill: none, under: glow, over: corners)
+}
+
 #let Cyber = (
+  popup_theme: _cy-popup,
   slide_theme: Cyber-header_slide,
   title_theme: Cyber-title_slide,
   page_theme: Cyber-page-setter,
@@ -2443,7 +2513,42 @@
   body
 }
 
+// 板：テープで留めた付箋
+#let _nb-popup(body, title: none, icon: none, width: auto, accent: _nb-blue, fill: auto, stroke: auto) = {
+  let paper = if fill == auto { rgb("fff1a6") } else { fill }
+  let card = block(
+    width: width, fill: paper, stroke: if stroke == auto { none } else { stroke },
+    spacing: 0pt, inset: (x: 16pt, top: 20pt, bottom: 15pt),
+    {
+      set align(left)
+      set par(first-line-indent: 0em)
+      set text(fill: _nb-ink)
+      if title != none or icon != none {
+        block(spacing: .6em, {
+          // 見出しと，その長さに合わせた赤ペンの下線
+          let t = text(weight: 700, fill: _nb-blue)[#if icon != none [#icon #h(.3em)]#title]
+          context {
+            let w = measure(t).width + 6pt
+            t
+            v(-.35em)
+            box(width: w, height: 4pt, curve(
+              stroke: (paint: _nb-margin, thickness: 1.2pt, cap: "round"),
+              curve.move((0pt, 2pt)), curve.quad((w * .25, 0pt), (w * .55, 2.5pt)), curve.quad((w * .8, 4pt), (w, 1.5pt)),
+            ))
+          }
+        })
+      }
+      body
+    },
+  )
+  // 下に行くほど少し濃い影（紙が反っている感じ）とテープ
+  let tape = s => place(dx: s.width / 2 - 32pt, dy: -9pt, rotate(-4deg,
+    rect(width: 64pt, height: 18pt, fill: rgb("d9cfb8").transparentize(30%), stroke: .4pt + black.transparentize(85%))))
+  rotate(1.4deg, reflow: true, _with-shadow(card, dx: 1pt, dy: 5pt, radius: 0pt, fill: black.transparentize(80%), over: tape))
+}
+
 #let Notebook = (
+  popup_theme: _nb-popup,
   slide_theme: Notebook-header_slide,
   title_theme: Notebook-title_slide,
   page_theme: Notebook-page-setter,
@@ -2696,7 +2801,43 @@
   body
 }
 
+// 板：和紙に二重の墨罫，右下に朱印（icon を渡すと朱印の中身になる．既定は「補」）
+#let _wa-popup(body, title: none, icon: none, width: auto, accent: _wa-red, fill: auto, stroke: auto) = {
+  let paper = if fill == auto { _wa-paper.lighten(55%) } else { fill }
+  let ink = _wa-ink
+  let card = block(
+    width: width, fill: paper,
+    stroke: if stroke == auto { 1.3pt + ink } else { stroke },
+    spacing: 0pt, inset: (x: 20pt, top: 15pt, bottom: 17pt),
+    {
+      set align(left)
+      set par(first-line-indent: 0em)
+      set text(fill: ink)
+      if title != none {
+        block(spacing: .6em, {
+          box(baseline: -.04em, rect(width: .5em, height: .5em, fill: _wa-red))
+          h(.4em)
+          text(weight: 700, title)
+        })
+        block(spacing: .7em, line(length: 100%, stroke: .5pt + ink.transparentize(55%)))
+      }
+      body
+    },
+  )
+  let deco = s => {
+    // 内側の細い罫
+    place(dx: 4pt, dy: 4pt, rect(width: s.width - 8pt, height: s.height - 8pt, stroke: .4pt + ink.transparentize(25%)))
+    // 右下の朱印
+    place(dx: s.width - 22pt, dy: s.height - 20pt, rotate(-8deg,
+      box(width: 26pt, height: 26pt, fill: _wa-red.transparentize(8%), radius: 2pt,
+        align(center + horizon, box(width: 21pt, height: 21pt, stroke: .6pt + _wa-paper,
+          align(center + horizon, text(size: 11pt, weight: 700, fill: _wa-paper, if icon != none { icon } else { "補" })))))))
+  }
+  _with-shadow(card, dx: 2pt, dy: 3pt, radius: 0pt, fill: black.transparentize(82%), over: deco)
+}
+
 #let Washi = (
+  popup_theme: _wa-popup,
   slide_theme: Washi-header_slide,
   title_theme: Washi-title_slide,
   page_theme: Washi-page-setter,
