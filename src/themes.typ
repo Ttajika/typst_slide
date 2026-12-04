@@ -17,7 +17,7 @@
 //  新しいテーマを作るときは，下の _header / _title-slide を組み合わせると簡単です．
 
 #import "navigation.typ": heading-outline, _sections, _appendix-loc
-#import "config.typ": fa-icon
+#import "config.typ": fa-icon, cjk-fallback
 
 #let _bleed = 20pt   // 左マージン分．線を画面の端まで伸ばすのに使う
 
@@ -2660,7 +2660,7 @@
 #let _tc-ink = rgb("3d3929")
 #let _tc-terra = rgb("c96442")
 #let _tc-sand = rgb("e8e0d2")
-#let _tc-serif = ("Libertinus Serif", "M PLUS 2")
+#let _tc-serif = ("Libertinus Serif", "M PLUS 2", ..cjk-fallback)
 
 #let Terracotta-header_slide(title, now: 0, end: 0, color: _tc-terra, tcolor: white, current-headings: 0, outline: false) = _header(
   title,

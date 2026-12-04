@@ -7,8 +7,11 @@
 #import "@preview/fontawesome:0.6.2": *
 
 // フォント（配列で複数指定すると，足りない字形を順に探す）
-#let body-font = ("M PLUS 2",)
-#let sans-font = ("M PLUS 2",)
+// M PLUS 2 には全角の「，」「．」「；」が無いので，後ろの和文フォントで補う
+// （手元に無いフォントは警告が出るだけで読み飛ばされる）
+#let cjk-fallback = ("Hiragino Sans", "Noto Sans JP")
+#let body-font = ("M PLUS 2", ..cjk-fallback)
+#let sans-font = ("M PLUS 2", ..cjk-fallback)
 #let math-font = "New Computer Modern Math"
 
 // 色（テーマで上書きされる）
