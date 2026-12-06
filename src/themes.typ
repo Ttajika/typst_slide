@@ -717,7 +717,7 @@
   body
 }
 
-// 進捗：千里馬（天馬）が下端を駆け抜け，走った後に金の帯が伸びる
+// 進捗：馬が下端を駆け抜け，走った後に金の帯が伸びる
 #let _st-progress(r, accent) = layout(size => {
   let W = size.width
   let y = size.height - 7pt

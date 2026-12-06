@@ -3,6 +3,7 @@
 //  コンパイル（パッケージのフォルダで）:
 //    typst compile --root . --font-path fonts docs/guide.typ docs/guide.pdf
 //  テーマ見本 docs/themes/*.pdf は docs/gallery.typ から作る（gallery.typ 冒頭を参照）
+//  新機能（popup・caution-box）の見本 docs/themes-extra/*.pdf は docs/gallery-extra.typ から作る
 // =============================================================
 
 #let accent = rgb("1f6f8b")
@@ -181,7 +182,7 @@ VS Code の Tinymist を使う場合は，設定の `tinymist.fontPaths` に `fo
 #theme-entry("BlackBoard", [深緑の黒板．木目のある木の枠，チョークと黒板消しの載った粉受け，揺れのあるチョークの線．], [ヘッダーの節一覧の下を黄チョークで塗っていく])
 #theme-entry("Simple", [白地と灰色だけの最小限の装飾．], [細い線の上に節ごとの点．通った節は塗りつぶし])
 #theme-entry("Tropical", [赤地に黄色．タイトルは角を丸めた赤い札．], [導火線が燃えていき，最後のスライドで爆弾が爆発])
-#theme-entry("StateTV", [国営放送風．濃い赤に金，★と金の二重線．], [千里馬（天馬）が下端を駆け抜け，金の帯が伸びる])
+#theme-entry("StateTV", [国営放送風．濃い赤に金，★と金の二重線．], [馬が下端を駆け抜け，金の帯が伸びる])
 #theme-entry("Psychedelic", [暗い紫の地に虹色の見出しと線．ネオンピンクの強調．], [虹色の尾を引いてロケットが飛ぶ])
 #theme-entry("Island", [空・海・砂浜のグラデーション．珊瑚色の札と波線．], [下端の波の上を帆船が渡っていく])
 #theme-entry("Snowfall", [雪の降る夜空．雪の結晶を並べた線．], [雪が積もっていき，先頭に雪だるま])
@@ -455,14 +456,14 @@ CeTZ のキャンバスの中では `conly` を使います．キャンバス全
 
 板のデザインはテーマごとに違います（黒板に磁石で留めた紙，付箋，ネオンのウィンドウ，巻物，ホーロー看板など）．
 
-#note[*テーマごとの板．* 各テーマの見本の最後のスライドです．右下の小さな箱は次の `caution-box` です．]
+#note[*テーマごとの板．* 新機能の見本（`docs/gallery-extra.typ`）から．右下の小さな箱は次の `caution-box` です．]
 
 #{
   let names = ("default-theme", "BlackBoard", "Simple", "Tropical", "StateTV", "Psychedelic", "Island", "Snowfall", "Frost", "Holiday", "Hatch", "Scroll", "Clay", "Hiiro", "Meiji", "Showa", "Cyber", "Space", "Oshogatsu", "Chocolate", "Notebook", "Sakura", "Washi", "Terracotta", "Protest")
   grid(
     columns: (1fr,) * 3,
     gutter: 6pt,
-    ..names.map(n => stack(spacing: 2pt, shot(n, 8), align(center, text(8pt, fill: gray.darken(30%), n)))),
+    ..names.map(n => stack(spacing: 2pt, box(stroke: .5pt + gray.lighten(30%), image("themes-extra/" + n + ".pdf", page: 2, width: 100%)), align(center, text(8pt, fill: gray.darken(30%), n)))),
   )
 }
 
@@ -486,11 +487,11 @@ CeTZ のキャンバスの中では `conly` を使います．キャンバス全
   [`style`], [`auto`], [描き方を個別に差し替える関数（@sec-caution-theme の `caution_theme` と同じ形）],
 )
 
-#note[*テーマごとの注意書き．* 各テーマの見本の最後のスライドの右下です．]
+#note[*テーマごとの注意書き．* 新機能の見本（`docs/gallery-extra.typ`）の右下を切り出したものです．]
 
 #{
   let names = ("default-theme", "BlackBoard", "Simple", "Tropical", "StateTV", "Psychedelic", "Island", "Snowfall", "Frost", "Holiday", "Hatch", "Scroll", "Clay", "Hiiro", "Meiji", "Showa", "Cyber", "Space", "Oshogatsu", "Chocolate", "Notebook", "Sakura", "Washi", "Terracotta", "Protest")
-  // 見本の最後のスライドの右下だけを切り出す
+  // 新機能の見本の右下だけを切り出す
   //   セルの幅 cw を測り，スライドを k 倍に拡大して，右端・下から 4〜20% の帯を写す
   let crop(n) = layout(sz => {
     let cw = sz.width
@@ -498,7 +499,7 @@ CeTZ のキャンバスの中では `conly` を使います．キャンバス全
     let (iw, ih) = (cw * k, cw * k * 9 / 16)
     let h = ih * .16
     block(stroke: .5pt + gray.lighten(30%), width: cw, height: h, clip: true, spacing: 0pt,
-      place(top + left, dx: cw - iw, dy: -(ih * .96 - h), image("themes/" + n + ".pdf", page: 8, width: iw, height: ih)))
+      place(top + left, dx: cw - iw, dy: -(ih * .96 - h), image("themes-extra/" + n + ".pdf", page: 2, width: iw, height: ih)))
   })
   grid(
     columns: (1fr,) * 3,
