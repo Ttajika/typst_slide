@@ -1189,7 +1189,7 @@
 })
 // 板：すりガラスの板，下端からつらら
 #let _fr-popup(body, title: none, icon: none, width: auto, accent: _fr-ice, fill: auto, stroke: auto) = {
-  let card = block(width: width, fill: if fill == auto { white.transparentize(15%) } else { fill },
+  let card = block(width: width, fill: if fill == auto { rgb("f6fbff") } else { fill },
     stroke: if stroke == auto { 1.2pt + _fr-pale } else { stroke }, radius: 8pt, spacing: 0pt,
     inset: (x: 15pt, y: 12pt),
     _pp-text(body, title, icon, ink: _fr-ink, head: _fr-ice, rule: .6pt + _fr-pale))
@@ -2416,7 +2416,7 @@
 #let _cy-popup(body, title: none, icon: none, width: auto, accent: _cy-cyan, fill: auto, stroke: auto) = {
   let card = block(
     width: width,
-    fill: if fill == auto { _cy-bg.transparentize(4%) } else { fill },
+    fill: if fill == auto { _cy-bg } else { fill },
     stroke: if stroke == auto { .8pt + _cy-cyan.transparentize(55%) } else { stroke },
     spacing: 0pt, inset: (x: 16pt, y: 13pt),
     {
@@ -2612,7 +2612,7 @@
 // 板：宇宙船の通信ウィンドウ（半透明の紺，細い枠，受信中の表示）
 #let _sp-popup(body, title: none, icon: none, width: auto, accent: _sp-blue, fill: auto, stroke: auto) = {
   let card = block(width: width, spacing: 0pt, radius: 10pt, clip: true,
-    fill: if fill == auto { _sp-bg.lighten(6%).transparentize(8%) } else { fill },
+    fill: if fill == auto { _sp-bg.lighten(6%) } else { fill },
     stroke: if stroke == auto { 1pt + _sp-blue.transparentize(30%) } else { stroke }, {
       block(width: 100%, spacing: 0pt, fill: _sp-blue.transparentize(85%), inset: (x: 14pt, y: .4em),
         align(left, {
@@ -3224,7 +3224,7 @@
 // 板：淡い桜色の角丸の板，左上と右下に桜
 #let _sk-popup(body, title: none, icon: none, width: auto, accent: _sk-rose, fill: auto, stroke: auto) = {
   let card = block(width: width, spacing: 0pt, radius: 14pt, inset: (x: 20pt, y: 14pt),
-    fill: if fill == auto { white.transparentize(5%) } else { fill },
+    fill: if fill == auto { white } else { fill },
     stroke: if stroke == auto { 1.2pt + _sk-pink } else { stroke },
     _pp-text(body, title, icon, ink: _sk-ink, head: _sk-rose, rule: (paint: _sk-pink, thickness: 1pt, dash: "dotted")))
   let deco = s => {
